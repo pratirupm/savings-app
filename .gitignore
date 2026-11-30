@@ -19,3 +19,7 @@ npm-debug.log*
 
 # Playwright MCP artifacts
 .playwright-mcp
+
+# Playwright test output
+/test-results
+/playwright-report

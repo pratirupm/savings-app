@@ -31,6 +31,14 @@ npm run dev
 npm test
 npm run typecheck
 npm run build
+npm run test:e2e   # requires Playwright Chromium; run against a production preview
+```
+
+## End-to-end smoke tests
+
+```bash
+npm run build
+npm run test:e2e
 ```
 
 ## Production preview
