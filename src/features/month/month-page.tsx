@@ -471,10 +471,6 @@ export function MonthPage() {
                     <Button variant="ghost" size="sm" onClick={() => openEntry('expense')}>
                       Add expense
                     </Button>
-                  ) : summary.hasIncome ? (
-                    <Button variant="ghost" size="sm" onClick={() => openEntry('expense')}>
-                      Add expense
-                    </Button>
                   ) : null}
                 </div>
 

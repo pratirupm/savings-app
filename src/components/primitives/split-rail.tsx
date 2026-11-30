@@ -120,10 +120,6 @@ export function SplitRail({
       <dl className="grid grid-cols-3 gap-2">
         {segments.map((segment) => {
           const over = segment.key !== 'savings' && segment.actual > segment.target
-          const value =
-            segment.key === 'savings'
-              ? `${formatINR(segment.actual, { whole: true })}`
-              : `${formatINR(segment.actual, { whole: true })} / ${formatINR(segment.target, { whole: true })}`
           return (
             <div key={segment.key} className="min-w-0">
               <dt className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
@@ -139,21 +135,23 @@ export function SplitRail({
               </dt>
               <dd
                 className={cn(
-                  'mt-1 truncate font-data text-[12px] tabular-nums text-foreground sm:text-[13px]',
+                  'mt-1 font-data text-[12px] tabular-nums text-foreground sm:text-[13px]',
                   over && 'text-destructive',
                 )}
-                title={value}
               >
-                {value}
+                {formatINR(segment.actual, { whole: true })}
+              </dd>
+              <dd className="mt-0.5 text-[9px] text-muted-foreground/70">
+                of {formatINR(segment.target, { whole: true })}
               </dd>
               {segment.key !== 'savings' ? (
-                <dd className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                <dd className="mt-0.5 text-[10px] text-muted-foreground">
                   {over
                     ? `${formatINR(segment.actual - segment.target, { whole: true })} over`
                     : `${formatINR(segment.target - segment.actual, { whole: true })} left`}
                 </dd>
               ) : (
-                <dd className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                <dd className="mt-0.5 text-[10px] text-muted-foreground">
                   {segment.ratio >= 1
                     ? segment.actual > segment.target
                       ? `${formatINR(segment.actual - segment.target, { whole: true })} extra`
