@@ -32,6 +32,17 @@ export function scheduledStatusFor(
       candidate.recurring.occurrenceMonth === month,
   )
   if (entry) return { status: 'posted', entry, dueDate }
+  // Treat a manually recorded bill with the same category, amount, and month
+  // as covering this occurrence so it is not reserved twice.
+  const manualCoverage = data.entries.find(
+    (candidate) =>
+      !candidate.recurring &&
+      candidate.date.slice(0, 7) === month &&
+      candidate.categoryId === rule.categoryId &&
+      candidate.type === rule.type &&
+      candidate.amountPaise === rule.amountPaise,
+  )
+  if (manualCoverage) return { status: 'posted', entry: manualCoverage, dueDate }
   if (rule.skippedMonths.includes(month)) return { status: 'skipped', dueDate }
   if (isFutureMonth(month)) return { status: 'preview', dueDate }
   if (dueDate > today) return { status: 'upcoming', dueDate }

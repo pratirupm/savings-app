@@ -39,7 +39,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { CATEGORY_ICON_OPTIONS, CategoryIcon } from '@/components/primitives/category-icon'
-import { MonthSwitcher } from '@/components/primitives/month-switcher'
 import { useAppStore } from '@/store/use-app-store'
 import { useSelectedMonth } from '@/hooks/use-selected-month'
 import { listSnapshots, removeSnapshot, type SnapshotRecord } from '@/store/db'
@@ -97,7 +96,7 @@ function SettingsCard({
 }
 
 export function SettingsPage() {
-  const { month, setMonth } = useSelectedMonth()
+  const { month } = useSelectedMonth()
   const data = useAppStore((state) => state.data)
   const meta = useAppStore((state) => state.meta)
   const lastExport = useAppStore((state) => state.lastExport)
@@ -112,6 +111,7 @@ export function SettingsPage() {
   const addCategory = useAppStore((state) => state.addCategory)
   const updateCategory = useAppStore((state) => state.updateCategory)
   const archiveCategory = useAppStore((state) => state.archiveCategory)
+  const unarchiveCategory = useAppStore((state) => state.unarchiveCategory)
   const [snapshots, setSnapshots] = useState<SnapshotMeta[]>([])
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
@@ -258,7 +258,7 @@ export function SettingsPage() {
     <div>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" />
             Local and private
           </div>
@@ -267,16 +267,13 @@ export function SettingsPage() {
             Defaults, categories, backups, and the app itself.
           </p>
         </div>
-        <div className="flex items-center gap-1 self-start">
-          <MonthSwitcher month={month} onChange={setMonth} />
-        </div>
       </div>
 
       <div className="mt-6 space-y-4">
         <SettingsCard
           title="Default plan for new months"
           description="This seeds months you have not planned yet. Existing and frozen months are untouched."
-          action={<Badge variant="secondary" className="text-[9px] font-normal text-muted-foreground">{defaultPlan ? 'Saved default' : 'Using current month'}</Badge>}
+          action={<Badge variant="secondary" className="text-[11px] font-normal text-muted-foreground">{defaultPlan ? 'Saved default' : 'Using current month'}</Badge>}
         >
           <div className="grid gap-4 sm:grid-cols-[1.1fr_1.5fr]">
             <div className="space-y-2">
@@ -285,23 +282,26 @@ export function SettingsPage() {
                 <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₹</span>
                 <Input id="settings-default-income" value={defaultIncome} onChange={(event) => { setDefaultIncome(event.target.value); setDefaultError(null) }} inputMode="decimal" placeholder="e.g. 75,000" className="h-10 pl-7 font-data" />
               </div>
-              <p className="text-[10px] text-muted-foreground">Any amount. New months use the same split.</p>
+              <p className="text-[11px] text-muted-foreground">Any amount. New months use the same split.</p>
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Split</Label>
-                <span className={cn('text-[10px]', defaultSplitOk ? 'text-muted-foreground' : 'text-destructive')}>Total {formatPercent(defaultTotal / 100)}</span>
+                <span className={cn('text-[11px]', defaultSplitOk ? 'text-muted-foreground' : 'text-destructive')}>Total {formatPercent(defaultTotal / 100)}</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {(['needs', 'wants', 'savings'] as const).map((key) => (
-                  <div key={key} className="relative">
+                  <div key={key} className="space-y-1">
+                    <span className="block text-[11px] capitalize text-muted-foreground">{key}</span>
+                    <div className="relative">
                     <Input type="number" min={0} max={100} value={defaultSplit[key]} onChange={(event) => { const value = event.target.value === '' ? 0 : Number(event.target.value); setDefaultSplit((current) => ({ ...current, [key]: Math.max(0, Math.min(100, value)) })); setDefaultError(null) }} className="h-10 pr-6 font-data text-sm" aria-label={`Default ${key} percentage`} />
-                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">%</span>
+                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">%</span>
+                    </div>
                   </div>
                 ))}
               </div>
               {defaultIncomePaise && defaultSplitOk ? (
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   Saves {formatINR(allocateTargets(defaultIncomePaise, defaultSplitBps).savingsPaise, { whole: true })}/month.
                 </p>
               ) : null}
@@ -322,17 +322,47 @@ export function SettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {categoriesByKind.map((group) => (
               <div key={group.kind}>
-                <div className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{group.label}</div>
+                <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{group.label}</div>
                 <div className="divide-y divide-border/60 rounded-lg border border-border/70">
                   {group.items.map((category) => (
-                    <div key={category.id} className={cn('flex items-center gap-2 px-2.5 py-2', category.archived && 'opacity-50')}>
+                    <div key={category.id} className="flex items-center gap-2 px-2.5 py-2">
                       <CategoryIcon name={category.icon} className="size-3.5 text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate text-xs">{category.name}</span>
-                      {category.archived ? <Badge variant="secondary" className="text-[8px]">Archived</Badge> : null}
+                      {category.archived ? <Badge variant="secondary" className="text-[11px]">Archived</Badge> : null}
                       <Button variant="ghost" size="icon" className="size-7 text-muted-foreground" onClick={() => { setEditingCategoryId(category.id); setCategoryDialog(true) }} aria-label={`Edit ${category.name}`}><PencilIcon /></Button>
                       {!category.archived ? (
-                        <Button variant="ghost" size="icon" className="size-7 text-muted-foreground" onClick={() => { archiveCategory(category.id); toast.success(`${category.name} archived`) }} aria-label={`Archive ${category.name}`}><Archive className="size-3" /></Button>
-                      ) : null}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 text-muted-foreground"
+                          onClick={() => {
+                            const used = data.recurringRules.some(
+                              (rule) => rule.active && rule.categoryId === category.id,
+                            )
+                            if (used) {
+                              toast.error('Pause or change the recurring items that use this category first.')
+                              return
+                            }
+                            archiveCategory(category.id)
+                            toast.success(`${category.name} archived`)
+                          }}
+                          aria-label={`Archive ${category.name}`}
+                        >
+                          <Archive className="size-3" />
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-[11px] text-muted-foreground"
+                          onClick={() => {
+                            unarchiveCategory(category.id)
+                            toast.success(`${category.name} restored`)
+                          }}
+                        >
+                          Restore
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -344,27 +374,27 @@ export function SettingsPage() {
         <SettingsCard
           title="Data and backups"
           description="IndexedDB keeps your data in this browser. It can be cleared by the browser or by you; a downloaded backup is the only durable copy."
-          action={<Badge variant="secondary" className="text-[9px] font-normal text-muted-foreground">v{APP_VERSION}</Badge>}
+          action={<Badge variant="secondary" className="text-[11px] font-normal text-muted-foreground">v{APP_VERSION}</Badge>}
         >
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-lg border border-border/70 bg-background/25 p-3">
-              <div className="flex items-center gap-2 text-[10px] text-muted-foreground"><Database className="size-3.5" /> Local database</div>
-              <p className="mt-1 font-data text-sm">{storage ? formatBytes(storage.usage) : 'Unknown'} <span className="text-[10px] text-muted-foreground">used</span></p>
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><Database className="size-3.5" /> Local database</div>
+              <p className="mt-1 font-data text-sm">{storage ? formatBytes(storage.usage) : 'Unknown'} <span className="text-[11px] text-muted-foreground">used</span></p>
               <Progress value={storagePercent} className="mt-2 h-1" aria-label="Browser storage used" />
-              <p className="mt-1.5 text-[10px] text-muted-foreground">{storage?.persisted ? 'Persistent storage granted' : 'Storage is best-effort'}</p>
-              <Button variant="ghost" size="sm" className="mt-2 h-7 px-0 text-[10px] text-muted-foreground" onClick={() => void requestPersistence()}>Request persistence</Button>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">{storage?.persisted ? 'Persistent storage granted' : 'Storage is best-effort'}</p>
+              <Button variant="ghost" size="sm" className="mt-2 h-7 px-0 text-[11px] text-muted-foreground" onClick={() => void requestPersistence()}>Request persistence</Button>
             </div>
             <div className="rounded-lg border border-border/70 bg-background/25 p-3">
-              <div className="flex items-center gap-2 text-[10px] text-muted-foreground"><Download className="size-3.5" /> Last export</div>
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><Download className="size-3.5" /> Last export</div>
               <p className="mt-1 font-data text-sm">{lastExport ? new Date(lastExport.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Never'}</p>
-              <p className="mt-1.5 text-[10px] text-muted-foreground">Revision {meta?.revision ?? 0}</p>
-              <Button size="sm" variant="secondary" className="mt-2 h-7 text-[10px]" onClick={() => void exportJson()}>Download JSON</Button>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">Revision {meta?.revision ?? 0}</p>
+              <Button size="sm" variant="secondary" className="mt-2 h-7 text-[11px]" onClick={() => void exportJson()}>Download JSON</Button>
             </div>
             <div className="rounded-lg border border-border/70 bg-background/25 p-3">
-              <div className="flex items-center gap-2 text-[10px] text-muted-foreground"><ShieldCheck className="size-3.5" /> Snapshots</div>
-              <p className="mt-1 font-data text-sm">{snapshots.length} <span className="text-[10px] text-muted-foreground">browser-only</span></p>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">They survive a bad import, not clearing site data.</p>
-              <Button variant="ghost" size="sm" className="mt-2 h-7 px-0 text-[10px] text-muted-foreground" onClick={() => void loadSnapshots()}><RefreshCw className="size-3" /> Refresh</Button>
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="size-3.5" /> Snapshots</div>
+              <p className="mt-1 font-data text-sm">{snapshots.length} <span className="text-[11px] text-muted-foreground">browser-only</span></p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">They survive a bad import, not clearing site data.</p>
+              <Button variant="ghost" size="sm" className="mt-2 h-7 px-0 text-[11px] text-muted-foreground" onClick={() => void loadSnapshots()}><RefreshCw className="size-3" /> Refresh</Button>
             </div>
           </div>
 
@@ -372,7 +402,7 @@ export function SettingsPage() {
             <Button onClick={() => void exportJson()}><Download className="size-4" /> Download JSON backup</Button>
             <Button variant="outline" onClick={exportCsv}><Download className="size-4" /> Export CSV</Button>
             <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload className="size-4" /> Import backup</Button>
-            <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { void chooseFile(event.target.files?.[0]); event.currentTarget.value = '' }} aria-label="Choose Bachat JSON backup" />
+            <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(event) => { void chooseFile(event.target.files?.[0]); event.currentTarget.value = '' }} aria-label="Choose Bachat JSON backup" />
           </div>
           {importError ? <p role="alert" className="mt-3 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">{importError}</p> : null}
 
@@ -381,7 +411,7 @@ export function SettingsPage() {
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-medium">Recovery snapshots</h3>
-              <span className="text-[10px] text-muted-foreground">Latest two</span>
+              <span className="text-[11px] text-muted-foreground">Latest two</span>
             </div>
             {snapshots.length === 0 ? (
               <p className="mt-2 text-[11px] text-muted-foreground">No snapshots yet. One is created before each import, reset, or restore.</p>
@@ -391,9 +421,9 @@ export function SettingsPage() {
                   <div key={snapshot.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs capitalize">{snapshot.reason.replace('pre-', 'before ')}</p>
-                      <p className="text-[10px] text-muted-foreground">{new Date(snapshot.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {formatBytes(snapshot.sizeHint)}</p>
+                      <p className="text-[11px] text-muted-foreground">{new Date(snapshot.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {formatBytes(snapshot.sizeHint)}</p>
                     </div>
-                    <Button variant="secondary" size="sm" className="h-7 text-[10px]" onClick={() => setRestoreTarget(snapshot)}>Restore</Button>
+                    <Button variant="secondary" size="sm" className="h-7 text-[11px]" onClick={() => setRestoreTarget(snapshot)}>Restore</Button>
                     <Button variant="ghost" size="icon" className="size-7 text-muted-foreground" onClick={async () => { if (snapshot.id) { await removeSnapshot(snapshot.id); await loadSnapshots() } }} aria-label="Delete snapshot"><TrashIcon /></Button>
                   </div>
                 ))}
@@ -408,8 +438,8 @@ export function SettingsPage() {
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-destructive" />
               <div className="flex-1">
                 <p className="text-xs font-medium text-destructive">Reset all data</p>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">A pre-reset snapshot is saved in this browser first, then onboarding starts again. Download a backup before proceeding.</p>
-                <Button variant="destructive" size="sm" className="mt-2 h-7 text-[10px]" onClick={() => { setResetConfirm(''); setResetOpen(true) }}>Reset Bachat</Button>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">A pre-reset snapshot is saved in this browser first, then onboarding starts again. Download a backup before proceeding.</p>
+                <Button variant="destructive" size="sm" className="mt-2 h-7 text-[11px]" onClick={() => { setResetConfirm(''); setResetOpen(true) }}>Reset Bachat</Button>
               </div>
             </div>
           </div>
@@ -441,11 +471,11 @@ export function SettingsPage() {
             <Button variant="ghost" size="sm" onClick={async () => { const checked = await checkForServiceWorkerUpdate(); toast(checked ? 'Checked for updates' : 'Update checks are available in the installed app', { description: checked ? 'A reload prompt appears when a new build is ready.' : 'The service worker is disabled in local dev.' }) }}>
               <RefreshCw className="size-3.5" /> Check for updates
             </Button>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               On iPhone: Share → Add to Home Screen.
             </span>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground">
+          <div className="mt-3 flex items-center gap-2 text-[11px] text-muted-foreground">
             <WifiOff className="size-3.5" />
             After the first load, your ledger works offline. Updates prompt in Settings and via a toast.
           </div>
@@ -459,7 +489,7 @@ export function SettingsPage() {
             <p className="flex items-start gap-2"><LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-primary" /> Data is stored locally in IndexedDB and is not encrypted. Anyone using this browser profile can read it.</p>
             <p className="flex items-start gap-2"><HardDrive className="mt-0.5 size-3.5 shrink-0 text-primary" /> The browser may evict storage. Export JSON regularly; snapshots live in the same browser and are not backups.</p>
             <p className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" /> GitHub Pages project sites on the same account share an origin. If you add a custom domain later, export before moving.</p>
-            <p className="text-[10px] text-muted-foreground">Built for personal use. No account recovery, PIN, or cloud sync.</p>
+            <p className="text-[11px] text-muted-foreground">Built for personal use. No account recovery, PIN, or cloud sync.</p>
           </div>
         </SettingsCard>
       </div>
@@ -580,7 +610,7 @@ function ImportDialog({
                 ['Lost', preview.lostEntries],
               ].map(([label, value]) => (
                 <div key={label as string} className="rounded-lg border border-border/70 bg-background/30 p-3">
-                  <div className="text-[10px] text-muted-foreground">{label as string}</div>
+                  <div className="text-[11px] text-muted-foreground">{label as string}</div>
                   <div className="mt-0.5 font-data text-lg">{value as number}</div>
                 </div>
               ))}
@@ -588,7 +618,8 @@ function ImportDialog({
             <div className="rounded-lg border border-warning/25 bg-warning/5 p-3 text-[11px] leading-relaxed text-muted-foreground">
               <p className="font-medium text-warning">What changes</p>
               <p className="mt-1">Backup range: {preview.incomingDateRange ?? 'no entries'} · exported {new Date(preview.exportedAt).toLocaleString('en-IN')}.</p>
-              <p className="mt-1">Current-only records: {preview.lostEntries} entries, {preview.lostRules} recurring templates, {preview.lostGoals} goals. They will be removed from the live document, but a pre-import snapshot stays in this browser.</p>
+              <p className="mt-1">Current-only records: {preview.lostEntries} entries, {preview.lostRules} recurring templates, {preview.lostGoals} goals, {preview.lostCategories} categories, {preview.lostPlans} month plans. They will be removed from the live document, but a pre-import snapshot stays in this browser.</p>
+              <p className="mt-1">Categories: {preview.currentCategories} → {preview.incomingCategories}. Settings and the default plan are also replaced.</p>
             </div>
             <Button variant="outline" size="sm" onClick={onDownloadCurrent}>
               <Download className="size-3.5" /> Download current backup first
@@ -653,7 +684,7 @@ function CategoryDialog({
             <div className="space-y-1.5">
               <Label>Type</Label>
               <Select value={kind} onValueChange={(value) => setKind(value as CategoryKind)}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" aria-label="Category type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="income">Income</SelectItem>
                   <SelectItem value="needs">Needs</SelectItem>

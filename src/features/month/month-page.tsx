@@ -8,7 +8,6 @@ import {
   CircleAlert,
   PiggyBank,
   Plus,
-  Sparkles,
   Target,
   TrendingUp,
 } from 'lucide-react'
@@ -22,19 +21,20 @@ import { SplitRail } from '@/components/primitives/split-rail'
 import { CategoryIcon } from '@/components/primitives/category-icon'
 import { EmptyState } from '@/components/primitives/empty-state'
 import { useSelectedMonth } from '@/hooks/use-selected-month'
+import { useToday } from '@/hooks/use-today'
 import { useAppStore } from '@/store/use-app-store'
 import { buildMonthSummary, entriesForMonth } from '@/domain/budget'
 import { spotlightGoal } from '@/domain/goals'
-import { nextScheduledItem } from '@/domain/schedule'
+import { canPostScheduledItem, nextScheduledItem } from '@/domain/schedule'
 import {
   addMonthsToKey,
   dateForMonthDay,
   isCurrentMonth,
   monthLabel,
   shortDate,
-  todayISO,
 } from '@/domain/dates'
 import { formatINR, formatPercent } from '@/domain/money'
+import { format } from 'date-fns'
 import type { Entry, MonthSummary, ScheduledItem } from '@/domain/types'
 import { cn } from '@/lib/utils'
 
@@ -73,12 +73,12 @@ function RecentRow({ entry }: { entry: Entry }) {
         <div className="flex items-center gap-1.5">
           <p className="truncate text-[13px] text-foreground">{category?.name ?? 'Unknown'}</p>
           {entry.recurring ? (
-            <span className="shrink-0 rounded border border-border/70 px-1 py-px text-[8px] uppercase tracking-wide text-muted-foreground">
+            <span className="shrink-0 rounded border border-border/70 px-1 py-px text-[11px] uppercase tracking-wide text-muted-foreground">
               Auto
             </span>
           ) : null}
         </div>
-        <p className="truncate text-[10px] text-muted-foreground">
+        <p className="truncate text-[11px] text-muted-foreground">
           {entry.note || entryLabel(entry)} · {shortDate(entry.date)}
         </p>
       </div>
@@ -102,10 +102,10 @@ function NextPanel({
   const hasContent = Boolean(goal || next)
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-border/80 bg-card p-5">
+    <div className="flex flex-col rounded-xl border border-border/80 bg-card p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">What&apos;s next</h2>
-        <Sparkles className="size-3.5 text-muted-foreground" />
+
       </div>
 
       {!hasContent ? (
@@ -126,12 +126,12 @@ function NextPanel({
         <div className="mt-4 rounded-lg border border-border/70 bg-background/25 p-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
                 <CalendarClock className="size-3" />
                 {next.status === 'upcoming' ? 'Upcoming' : next.status === 'postable' ? 'Due' : 'Preview'}
               </div>
               <p className="mt-1 truncate text-[13px] font-medium">{next.rule.label}</p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
                 {shortDate(dateForMonthDay(next.month, next.rule.dayOfMonth))} ·{' '}
                 {formatINR(next.amountPaise, { whole: true })}
               </p>
@@ -141,12 +141,12 @@ function NextPanel({
                 Post
               </Button>
             ) : (
-              <Badge variant="secondary" className="text-[9px] font-normal text-muted-foreground">
+              <Badge variant="secondary" className="text-[11px] font-normal text-muted-foreground">
                 {next.status === 'upcoming' ? 'Later' : 'Preview'}
               </Badge>
             )}
           </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground/80">
+          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
             Scheduled items never post automatically.
           </p>
         </div>
@@ -155,19 +155,19 @@ function NextPanel({
       {goal ? (
         <div className={cn('mt-4', next && 'border-t border-border/70 pt-4')}>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
               <Target className="size-3" />
               Goal
             </div>
             <Link
               to={`/plan?tab=goals&m=${summary.month}`}
-              className="text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
               View
             </Link>
           </div>
           <p className="mt-1 truncate text-[13px] font-medium">{goal.goal.name}</p>
-          <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
             <span className="font-data">
               {formatINR(goal.progressPaise, { whole: true })} /{' '}
               {formatINR(goal.goal.targetPaise, { whole: true })}
@@ -175,7 +175,7 @@ function NextPanel({
             <span className="font-data text-primary">{formatPercent(goal.percent)}</span>
           </div>
           <Progress value={(goal.percent ?? 0) * 100} className="mt-1.5 h-1.5" aria-label={`${goal.goal.name} progress`} />
-          <p className="mt-1.5 text-[10px] text-muted-foreground">
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
             {goal.remainingPaise === 0
               ? 'Funded. Nicely done.'
               : `${formatINR(goal.remainingPaise, { whole: true })} to go`}
@@ -198,18 +198,20 @@ export function MonthPage() {
   const { month, setMonth } = useSelectedMonth()
   const data = useAppStore((state) => state.data)
   const postScheduled = useAppStore((state) => state.postScheduled)
+  const lastExport = useAppStore((state) => state.lastExport)
+  const today = useToday()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const summary = useMemo(
-    () => (data ? buildMonthSummary(data, month, todayISO()) : null),
-    [data, month],
+    () => (data ? buildMonthSummary(data, month, today) : null),
+    [data, month, today],
   )
   const previousSummary = useMemo(
     () =>
       data
-        ? buildMonthSummary(data, addMonthsToKey(month, -1), todayISO())
+        ? buildMonthSummary(data, addMonthsToKey(month, -1), today)
         : null,
-    [data, month],
+    [data, month, today],
   )
   const recent = useMemo(
     () => (data ? entriesForMonth(data, month).slice(0, 3) : []),
@@ -234,7 +236,7 @@ export function MonthPage() {
     summary.hasIncome &&
     summary.savingsDuePaise > 0 &&
     latestIncome !== undefined &&
-    latestIncome.createdAt.slice(0, 10) === todayISO()
+    format(new Date(latestIncome.createdAt), 'yyyy-MM-dd') === today
 
   function openEntry(type: 'expense' | 'income' | 'saving', amountPaise?: number) {
     const next = new URLSearchParams(searchParams)
@@ -245,6 +247,10 @@ export function MonthPage() {
   }
 
   function handlePost(item: ScheduledItem) {
+    if (!data || !canPostScheduledItem(data, item)) {
+      toast.error('This scheduled item cannot be posted. Check its category or goal.')
+      return
+    }
     postScheduled(item)
     toast.success('Scheduled item posted', {
       description: `${item.rule.label} · ${formatINR(item.amountPaise, { whole: true })}`,
@@ -280,7 +286,7 @@ export function MonthPage() {
       </div>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" />
             Monthly view
           </div>
@@ -289,14 +295,14 @@ export function MonthPage() {
               {monthLabel(month)}
             </h1>
             {isCurrent ? (
-              <Badge variant="secondary" className="h-5 text-[9px] font-normal text-muted-foreground">
+              <Badge variant="secondary" className="h-5 text-[11px] font-normal text-muted-foreground">
                 This month
               </Badge>
             ) : null}
             {summary.planIsDerived ? (
               <Link
                 to={`/plan?tab=budget&m=${month}`}
-                className="text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
                 using default plan
               </Link>
@@ -320,6 +326,16 @@ export function MonthPage() {
         </div>
       </div>
 
+      {data.entries.length > 0 && !lastExport ? (
+        <Link
+          to={`/settings?m=${month}`}
+          className="mt-4 flex items-center justify-between rounded-lg border border-warning/25 bg-warning/5 px-3 py-2 text-[11px] text-warning lg:hidden"
+        >
+          No backup yet. Export your data from Settings.
+          <ChevronRight className="size-3.5" />
+        </Link>
+      ) : null}
+
       {!hasPlan ? (
         <div className="mt-6">
           <EmptyState
@@ -341,7 +357,7 @@ export function MonthPage() {
             <section className="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 sm:p-6 lg:col-span-8">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full bg-primary/[0.045] blur-3xl"
+                className="hidden"
               />
               <div className="relative">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -349,18 +365,18 @@ export function MonthPage() {
                     <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
                       <PiggyBank className="size-3.5" />
                     </span>
-                    <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                       {summary.hasIncome ? 'Safe to spend' : 'Your month'}
                     </span>
                     {showPayday ? (
-                      <Badge className="h-5 border-primary/20 bg-primary/10 text-[9px] text-primary">
+                      <Badge className="h-5 border-primary/20 bg-primary/10 text-[11px] text-primary">
                         Payday
                       </Badge>
                     ) : null}
                   </div>
                   <span
                     className={cn(
-                      'flex items-center gap-1.5 text-[10px]',
+                      'flex items-center gap-1.5 text-[11px]',
                       statusLabel === 'Over plan' ? 'text-destructive' : 'text-muted-foreground',
                     )}
                   >
@@ -380,23 +396,19 @@ export function MonthPage() {
 
                 {summary.hasIncome ? (
                   <div className="mt-5">
-                    <div className="font-data text-[42px] leading-none tracking-[-0.05em] text-foreground sm:text-[54px]">
+                    <div className="font-data text-[clamp(2.35rem,10.5vw,3.375rem)] leading-none tracking-[-0.05em] text-foreground">
                       {formatINR(summary.safeToSpendPaise, { whole: true })}
                     </div>
                     <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-foreground">
                       {summary.isFutureMonth
-                        ? 'This is a future month. Safe to spend appears when income is recorded.'
+                        ? 'Future month. Based on entries recorded so far.'
                         : summary.savingsDuePaise > 0
                           ? `after keeping ${formatINR(summary.savingsDuePaise, { whole: true })} for savings`
                           : summary.scheduledExpenseDuePaise > 0
                             ? `after ${formatINR(summary.scheduledExpenseDuePaise, { whole: true })} in scheduled bills`
                             : 'after savings and recorded spending'}
-                      {summary.dailySafePaise !== null && summary.safeToSpendPaise > 0 ? (
-                        summary.daysLeftInMonth === 1 ? (
-                          <>
-                            {' '}· <span className="text-foreground">{formatINR(summary.safeToSpendPaise, { whole: true })}</span> left for today
-                          </>
-                        ) : (
+                      {summary.dailySafePaise !== null && summary.safeToSpendPaise > 0 && summary.daysLeftInMonth > 1 ? (
+                        (
                           <>
                             {' '}· about{' '}
                             <span className="text-foreground">
@@ -433,7 +445,7 @@ export function MonthPage() {
                         {formatINR(summary.savings.targetPaise, { whole: true })}
                       </span>
                     </div>
-                    <span className="font-data text-[10px] text-muted-foreground">
+                    <span className="font-data text-[11px] text-muted-foreground">
                       {summary.savingsProgress !== null
                         ? formatPercent(summary.savingsProgress)
                         : '—'}
@@ -445,7 +457,7 @@ export function MonthPage() {
                     aria-label="Savings progress against this month's target"
                   />
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[11px] text-muted-foreground">
                       {summary.targets.savingsPaise === 0
                         ? 'No savings target set for this month.'
                         : funded
@@ -453,9 +465,9 @@ export function MonthPage() {
                           : 'The savings amount is reserved from safe-to-spend.'}
                     </p>
                     {summary.savingsDuePaise > 0 ? (
-                      <span className="text-[10px] text-muted-foreground">Reserved from safe-to-spend</span>
+                      <span className="text-[11px] text-muted-foreground">Reserved from safe-to-spend</span>
                     ) : (
-                      <span className="flex items-center gap-1 text-[10px] text-primary">
+                      <span className="flex items-center gap-1 text-[11px] text-primary">
                         <Check className="size-3" />
                         Savings secured
                       </span>
@@ -475,7 +487,7 @@ export function MonthPage() {
                   ) : null}
                 </div>
 
-                <div className="mt-5 flex flex-col gap-1 border-t border-border/60 pt-3 text-[10px] text-muted-foreground/80">
+                <div className="mt-5 flex flex-col gap-1 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <TrendingUp className="size-3" />
                     At plan pace: {formatINR(summary.annualProjectionPaise, { whole: true })}/year ·{' '}
@@ -483,10 +495,10 @@ export function MonthPage() {
                     <span className="text-muted-foreground">Excludes returns.</span>
                   </div>
                   <details className="group mt-1">
-                    <summary className="cursor-pointer list-none text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                    <summary className="cursor-pointer list-none text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
                       How safe-to-spend is calculated
                     </summary>
-                    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-background/40 p-2.5 text-[10px] sm:grid-cols-4">
+                    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-background/40 p-2.5 text-[11px] sm:grid-cols-4">
                       <div>
                         <dt className="text-muted-foreground">Received</dt>
                         <dd className="font-data text-foreground">{formatINR(summary.incomePaise, { whole: true })}</dd>
@@ -505,11 +517,11 @@ export function MonthPage() {
                       </div>
                     </dl>
                     {summary.refundCreditPaise > 0 ? (
-                      <p className="mt-1 text-[10px] text-muted-foreground">
+                      <p className="mt-1 text-[11px] text-muted-foreground">
                         Includes a separate refund credit of {formatINR(summary.refundCreditPaise, { whole: true })}.
                       </p>
                     ) : null}
-                    <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                       Safe to spend is an estimate from recorded entries, not a bank balance.
                       Log purchases when you make them; don&apos;t log card bill payments as expenses.
                     </p>
@@ -518,7 +530,7 @@ export function MonthPage() {
               </div>
             </section>
 
-            <div className="lg:col-span-4">
+            <div className="self-start lg:col-span-4">
               <NextPanel summary={summary} onPost={handlePost} />
             </div>
 
@@ -526,8 +538,8 @@ export function MonthPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-medium">Where the month goes</h2>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
-                    Plan proportions · actual fill
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    Dim track = plan · solid = actual
                   </p>
                 </div>
                 <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
@@ -538,7 +550,7 @@ export function MonthPage() {
               </div>
               <SplitRail summary={summary} className="mt-5" />
               <Separator className="my-4" />
-              <div className="grid grid-cols-3 gap-3 text-[10px]">
+              <div className="grid grid-cols-3 gap-3 text-[11px]">
                 <div>
                   <p className="text-muted-foreground">Needs overspend</p>
                   <p className={cn('mt-0.5 font-data text-xs', summary.needs.overspendPaise > 0 ? 'text-destructive' : 'text-foreground')}>
@@ -558,7 +570,9 @@ export function MonthPage() {
                 <div>
                   <p className="text-muted-foreground">Plan headroom</p>
                   <p className={cn('mt-0.5 font-data text-xs', summary.budgetHeadroomPaise < 0 ? 'text-destructive' : 'text-foreground')}>
-                    {formatINR(summary.budgetHeadroomPaise, { whole: true, signed: summary.budgetHeadroomPaise > 0 })}
+                    {summary.hasIncome
+                      ? formatINR(summary.budgetHeadroomPaise, { whole: true, signed: summary.budgetHeadroomPaise > 0 })
+                      : '—'}
                   </p>
                 </div>
               </div>
@@ -568,7 +582,7 @@ export function MonthPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-medium">Recent</h2>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {summary.hasIncome ? 'Latest entries this month' : 'No entries yet'}
                   </p>
                 </div>
@@ -598,7 +612,7 @@ export function MonthPage() {
               {recent.length === 0 ? null : (
                 <button
                   type="button"
-                  className="mt-3 flex w-full items-center justify-between border-t border-border/60 pt-3 text-left text-[10px] text-muted-foreground hover:text-foreground"
+                  className="mt-3 flex w-full items-center justify-between border-t border-border/60 pt-3 text-left text-[11px] text-muted-foreground hover:text-foreground"
                   onClick={() => openEntry('expense')}
                 >
                   Log another entry
@@ -609,7 +623,7 @@ export function MonthPage() {
           </div>
 
           {previousSummary && previousSummary.isPastMonth && hasPreviousMonth ? (
-            <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/60 pt-4 text-[10px] text-muted-foreground">
+            <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/60 pt-4 text-[11px] text-muted-foreground">
               <CircleAlert className="size-3" />
               <span>
                 Last month: saved{' '}

@@ -7,7 +7,6 @@ import {
   Pencil,
   Plus,
   Repeat2,
-  Sparkles,
   Target,
   Trash2,
   TrendingUp,
@@ -53,6 +52,7 @@ import {
   formatINR,
   formatPercent,
   paiseToInputValue,
+  parseMaybeRupeeInput,
   parseRupeeInput,
 } from '@/domain/money'
 import {
@@ -86,7 +86,7 @@ export function PlanPage() {
     <div>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" />
             Your plan
           </div>
@@ -109,9 +109,9 @@ export function PlanPage() {
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as PlanTab)} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
-          <TabsTrigger value="budget">This month</TabsTrigger>
-          <TabsTrigger value="recurring">Recurring</TabsTrigger>
-          <TabsTrigger value="goals">Goals</TabsTrigger>
+          <TabsTrigger value="budget" className="sm:flex-none">This month</TabsTrigger>
+          <TabsTrigger value="recurring" className="sm:flex-none">Recurring</TabsTrigger>
+          <TabsTrigger value="goals" className="sm:flex-none">Goals</TabsTrigger>
         </TabsList>
         <TabsContent value="budget" className="mt-4">
           <BudgetTab month={month} />
@@ -168,7 +168,7 @@ function BudgetTab({ month }: { month: string }) {
       <div className="rounded-xl border border-border/80 bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
               <CalendarClock className="size-3.5" />
               Frozen past plan
             </div>
@@ -189,7 +189,7 @@ function BudgetTab({ month }: { month: string }) {
             ['Savings', summary.targets.savingsPaise],
           ].map(([label, amount]) => (
             <div key={label} className="rounded-lg border border-border/70 bg-background/30 p-3">
-              <div className="text-[10px] text-muted-foreground">{label}</div>
+              <div className="text-[11px] text-muted-foreground">{label}</div>
               <div className="mt-1 font-data text-sm">{formatINR(amount as number, { whole: true })}</div>
             </div>
           ))}
@@ -226,11 +226,11 @@ function BudgetTab({ month }: { month: string }) {
             </p>
           </div>
           {stored ? (
-            <Badge variant="secondary" className="text-[9px] font-normal text-muted-foreground">
+            <Badge variant="secondary" className="text-[11px] font-normal text-muted-foreground">
               {lockingNow(month) ? 'Frozen' : 'Saved'}
             </Badge>
           ) : (
-            <Badge variant="secondary" className="text-[9px] font-normal text-muted-foreground">
+            <Badge variant="secondary" className="text-[11px] font-normal text-muted-foreground">
               Default
             </Badge>
           )}
@@ -253,7 +253,7 @@ function BudgetTab({ month }: { month: string }) {
               aria-invalid={Boolean(error && !incomePaise)}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {incomePaise ? formatINR(incomePaise, { whole: true }) : 'Use take-home, not gross CTC.'}
           </p>
         </div>
@@ -261,7 +261,7 @@ function BudgetTab({ month }: { month: string }) {
         <div className="mt-6 space-y-3">
           <div className="flex items-baseline justify-between">
             <Label>Split</Label>
-            <span className="text-[10px] text-muted-foreground">Must total 100%</span>
+            <span className="text-[11px] text-muted-foreground">Must total 100%</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {(['needs', 'wants', 'savings'] as const).map((key) => (
@@ -283,12 +283,12 @@ function BudgetTab({ month }: { month: string }) {
                     }}
                     className="h-9 pr-7 font-data text-sm"
                   />
-                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">%</span>
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">%</span>
                 </div>
               </div>
             ))}
           </div>
-          <div className={cn('flex items-center justify-between rounded-md px-3 py-2 text-[10px]', splitOk ? 'bg-muted/30 text-muted-foreground' : 'bg-destructive/10 text-destructive')}>
+          <div className={cn('flex items-center justify-between rounded-md px-3 py-2 text-[11px]', splitOk ? 'bg-muted/30 text-muted-foreground' : 'bg-destructive/10 text-destructive')}>
             <span>Total {formatPercent(total / 100)}</span>
             <span>{splitOk ? 'Valid split' : 'Needs to total 100%'}</span>
           </div>
@@ -297,18 +297,25 @@ function BudgetTab({ month }: { month: string }) {
               ['Savings first', { needs: 40, wants: 20, savings: 40 }],
               ['Balanced', { needs: 50, wants: 30, savings: 20 }],
               ['Lean month', { needs: 60, wants: 20, savings: 20 }],
-            ].map(([label, values]) => (
-              <Button
-                key={label as string}
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-7 text-[10px] text-muted-foreground"
-                onClick={() => setSplit(values as typeof split)}
-              >
-                {label as string}
-              </Button>
-            ))}
+            ].map(([label, values]) => {
+              const selected =
+                split.needs === (values as typeof split).needs &&
+                split.wants === (values as typeof split).wants &&
+                split.savings === (values as typeof split).savings
+              return (
+                <Button
+                  key={label as string}
+                  type="button"
+                  variant={selected ? 'secondary' : 'outline'}
+                  size="sm"
+                  className="h-8 text-[11px]"
+                  aria-pressed={selected}
+                  onClick={() => setSplit(values as typeof split)}
+                >
+                  {label as string}
+                </Button>
+              )
+            })}
           </div>
         </div>
 
@@ -318,16 +325,15 @@ function BudgetTab({ month }: { month: string }) {
           <Button onClick={save} disabled={!incomePaise || !splitOk}>
             Save {monthLabel(month)} plan
           </Button>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             New months use your default plan.
           </span>
         </div>
       </section>
 
-      <section className="rounded-xl border border-border/80 bg-card p-5 lg:col-span-5">
+      <section className="self-start rounded-xl border border-border/80 bg-card p-5 lg:col-span-5">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium">What this makes</h2>
-          <Sparkles className="size-3.5 text-muted-foreground" />
         </div>
         {preview ? (
           <>
@@ -354,14 +360,14 @@ function BudgetTab({ month }: { month: string }) {
               ))}
             </div>
             <div className="mt-5 rounded-lg border border-primary/15 bg-primary/5 p-3">
-              <div className="flex items-center gap-2 text-[10px] text-primary">
+              <div className="flex items-center gap-2 text-[11px] text-primary">
                 <TrendingUp className="size-3.5" />
                 At plan pace
               </div>
               <p className="mt-1 font-data text-sm text-foreground">
                 {formatINR((preview.savings) * 12, { whole: true })}/year
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {formatINR(preview.savings * 60, { whole: true })} over 5 years. Excludes returns.
               </p>
             </div>
@@ -372,7 +378,7 @@ function BudgetTab({ month }: { month: string }) {
           </p>
         )}
         <div className="mt-5 border-t border-border/60 pt-3">
-          <Link to={`/settings?m=${month}`} className="text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+          <Link to={`/settings?m=${month}`} className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
             Change the default for new months
           </Link>
         </div>
@@ -405,10 +411,10 @@ function RecurringTab({ month }: { month: string }) {
             <Repeat2 className="size-3.5 text-primary" />
             Recurring templates
             {dueCount > 0 ? (
-              <Badge variant="secondary" className="h-5 text-[9px] text-primary">{dueCount} due</Badge>
+              <Badge variant="secondary" className="h-5 text-[11px] text-primary">{dueCount} due</Badge>
             ) : null}
           </div>
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
             Nothing posts automatically. Post or skip each occurrence in the Ledger.
           </p>
         </div>
@@ -441,10 +447,10 @@ function RecurringTab({ month }: { month: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="text-[13px] font-medium">{rule.label}</p>
-                    <span className="text-[9px] uppercase tracking-wide text-muted-foreground">{rule.type}</span>
-                    {!rule.active ? <Badge variant="secondary" className="h-4 text-[8px] text-muted-foreground">Paused</Badge> : null}
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">{rule.type}</span>
+                    {!rule.active ? <Badge variant="secondary" className="h-4 text-[11px] text-muted-foreground">Paused</Badge> : null}
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     Day {rule.dayOfMonth} · {formatINR(rule.amountPaise, { whole: true })} · {category?.name ?? 'Archived category'}
                     {goal ? ` · ${goal.name}` : ''}
                   </p>
@@ -581,7 +587,9 @@ function RuleDialog({
     if (!categoryId) { setError('Choose a category.'); return }
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(startMonth)) { setError('Use a start month like 2026-11.'); return }
     if (endMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(endMonth)) { setError('Use an end month like 2027-03, or leave it blank.'); return }
-    const dayNumber = Math.max(1, Math.min(31, Number(day) || 1))
+    if (endMonth && endMonth < startMonth) { setError('The end month cannot be before the start month.'); return }
+    if (label.trim().length > 120) { setError('Keep the name under 120 characters.'); return }
+    const dayNumber = Math.max(1, Math.min(31, Math.trunc(Number(day) || 1)))
     const payload: RuleInput = {
       label,
       type,
@@ -622,7 +630,7 @@ function RuleDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="rule-label">Name</Label>
-            <Input id="rule-label" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Rent, salary, SIP…" />
+            <Input id="rule-label" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Rent, salary, SIP…" maxLength={120} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
@@ -637,7 +645,7 @@ function RuleDialog({
           <div className="space-y-1.5">
             <Label>Category</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
-              <SelectTrigger className="w-full"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+              <SelectTrigger className="w-full" aria-label="Category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
@@ -649,7 +657,7 @@ function RuleDialog({
             <div className="space-y-1.5">
               <Label>Goal (optional)</Label>
               <Select value={goalId} onValueChange={setGoalId}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" aria-label="Goal"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">No goal</SelectItem>
                   {goals.map((goal) => <SelectItem key={goal.id} value={goal.id}>{goal.name}</SelectItem>)}
@@ -670,7 +678,7 @@ function RuleDialog({
           <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2.5">
             <div>
               <p className="text-xs font-medium">Active</p>
-              <p className="text-[10px] text-muted-foreground">Paused templates stay out of the due queue.</p>
+              <p className="text-[11px] text-muted-foreground">Paused templates stay out of the due queue.</p>
             </div>
             <Switch checked={active} onCheckedChange={setActive} aria-label="Active recurring template" />
           </div>
@@ -688,6 +696,7 @@ function RuleDialog({
 function GoalsTab({ month }: { month: string }) {
   const data = useAppStore((state) => state.data)
   const archiveGoal = useAppStore((state) => state.archiveGoal)
+  const unarchiveGoal = useAppStore((state) => state.unarchiveGoal)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Goal | undefined>()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -711,7 +720,7 @@ function GoalsTab({ month }: { month: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-medium"><Target className="size-3.5 text-primary" /> Savings goals</h2>
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
             Contributions are ordinary savings entries tagged to a goal. Opening balances stay separate from this month&apos;s savings.
           </p>
         </div>
@@ -736,16 +745,16 @@ function GoalsTab({ month }: { month: string }) {
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {goals.map(({ goal, progressPaise, remainingPaise, percent, requiredMonthlyPaise, status }) => (
-            <div key={goal.id} className={cn('rounded-xl border border-border/80 bg-card p-4', goal.archived && 'opacity-65')}>
+            <div key={goal.id} className="rounded-xl border border-border/80 bg-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-medium">{goal.name}</p>
-                    {goal.archived ? <Badge variant="secondary" className="h-4 text-[8px]">Archived</Badge> : null}
-                    {status === 'overdue' ? <Badge variant="secondary" className="h-4 text-[8px] text-destructive">Overdue</Badge> : null}
-                    {status === 'overfunded' ? <Badge variant="secondary" className="h-4 text-[8px] text-primary">Overfunded</Badge> : null}
+                    {goal.archived ? <Badge variant="secondary" className="h-4 text-[11px]">Archived</Badge> : null}
+                    {status === 'overdue' ? <Badge variant="secondary" className="h-4 text-[11px] text-destructive">Overdue</Badge> : null}
+                    {status === 'overfunded' ? <Badge variant="secondary" className="h-4 text-[11px] text-primary">Overfunded</Badge> : null}
                   </div>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {goal.targetMonth ? `Target ${monthLabel(goal.targetMonth)}` : 'No target date'}
                     {goal.openingPaise > 0 ? ` · opening ${formatINR(goal.openingPaise, { whole: true })}` : ''}
                   </p>
@@ -760,28 +769,32 @@ function GoalsTab({ month }: { month: string }) {
                         <Archive className="size-3.5" />
                       </Button>
                     </>
-                  ) : null}
+                  ) : (
+                    <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] text-muted-foreground" onClick={() => { unarchiveGoal(goal.id); toast.success('Goal restored') }}>
+                      Restore
+                    </Button>
+                  )}
                 </div>
               </div>
               <div className="mt-4 flex items-end justify-between">
                 <div className="font-data text-lg">{formatINR(progressPaise, { whole: true })}</div>
-                <div className="text-[10px] text-muted-foreground">of {formatINR(goal.targetPaise, { whole: true })}</div>
+                <div className="text-[11px] text-muted-foreground">of {formatINR(goal.targetPaise, { whole: true })}</div>
               </div>
               <Progress value={Math.min(100, (percent ?? 0) * 100)} className="mt-2 h-1.5" aria-label={`${goal.name} progress`} />
-              <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
+              <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>{formatPercent(percent)}</span>
                 <span>{remainingPaise === 0 ? 'Funded' : `${formatINR(remainingPaise, { whole: true })} to go`}</span>
               </div>
               {!goal.archived ? (
                 <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3">
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {requiredMonthlyPaise && requiredMonthlyPaise > 0
                       ? `${formatINR(requiredMonthlyPaise, { whole: true })}/mo needed`
                       : remainingPaise === 0
                         ? 'Complete'
                         : 'Add a target date for a monthly pace'}
                   </span>
-                  <Button size="sm" variant="secondary" className="h-7 text-[10px]" onClick={() => addContribution(goal)}>
+                  <Button size="sm" variant="secondary" className="h-7 text-[11px]" onClick={() => addContribution(goal)}>
                     Add contribution
                   </Button>
                 </div>
@@ -825,7 +838,7 @@ function GoalDialog({ open, onOpenChange, editing }: { open: boolean; onOpenChan
   }, [open, editing])
 
   const targetPaise = parseRupeeInput(target)
-  const openingPaise = opening.trim() === '' ? 0 : parseRupeeInput(opening)
+  const openingPaise = parseMaybeRupeeInput(opening)
 
   function save() {
     if (!name.trim()) { setError('Name the goal.'); return }
@@ -856,7 +869,7 @@ function GoalDialog({ open, onOpenChange, editing }: { open: boolean; onOpenChan
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="goal-name">Name</Label>
-            <Input id="goal-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Emergency fund, Japan trip…" />
+            <Input id="goal-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Emergency fund, Japan trip…" maxLength={120} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

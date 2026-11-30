@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Lock, ShieldCheck } from 'lucide-react'
 import { BrandMark } from '@/components/primitives/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -93,13 +93,14 @@ export function Onboarding() {
         needsPaise: openingNeedsPaise,
         wantsPaise: openingWantsPaise,
       })
-    } catch {
+    } catch (submitError) {
       setSubmitting(false)
+      setError(submitError instanceof Error ? submitError.message : 'Could not create your plan.')
     }
   }
 
   return (
-    <div className="relative min-h-svh overflow-hidden bg-background">
+    <main className="relative min-h-svh overflow-hidden bg-background">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-28 -top-32 hidden opacity-20 blur-[1px] sm:block"
@@ -114,7 +115,7 @@ export function Onboarding() {
             <BrandMark size={38} />
             <div>
               <div className="text-lg font-semibold tracking-tight">Bachat</div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
                 Monthly money, saved first
               </div>
             </div>
@@ -140,7 +141,7 @@ export function Onboarding() {
               Your data stays in this browser. Export backups from Settings.
             </div>
             <div className="flex items-center gap-2">
-              <Sparkles className="size-3.5 text-primary" />
+              <Check className="size-3.5 text-primary" />
               Change income or split any month; nothing is locked in.
             </div>
           </div>
@@ -151,7 +152,7 @@ export function Onboarding() {
           className="relative rounded-2xl border border-border/80 bg-card/90 p-5 shadow-2xl shadow-black/20 backdrop-blur-sm sm:p-7"
         >
           <div className="space-y-1">
-            <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
               First month setup
             </p>
             <h2 className="text-xl font-semibold tracking-tight">What is your monthly income?</h2>
@@ -193,7 +194,7 @@ export function Onboarding() {
           <div className="mt-6 space-y-3">
             <div className="flex items-baseline justify-between">
               <Label>How should it be split?</Label>
-              <span className="text-[10px] text-muted-foreground">Percentages</span>
+              <span className="text-[11px] text-muted-foreground">Percentages</span>
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
               {PRESETS.map((item) => {
@@ -212,7 +213,7 @@ export function Onboarding() {
                     aria-pressed={selected}
                   >
                     <span className="block text-xs font-medium">{item.label}</span>
-                    <span className="mt-0.5 block text-[10px] leading-snug text-muted-foreground">
+                    <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
                       {item.description}
                     </span>
                   </button>
@@ -274,7 +275,7 @@ export function Onboarding() {
                 ] as const
               ).map(([label, amount, color]) => (
                 <div key={label} className="bg-card px-3 py-2.5">
-                  <div className="text-[10px] text-muted-foreground">{label}</div>
+                  <div className="text-[11px] text-muted-foreground">{label}</div>
                   <div className={cn('mt-0.5 font-data text-sm', color)}>
                     {formatINR(amount, { whole: true })}
                   </div>
@@ -289,15 +290,15 @@ export function Onboarding() {
             </summary>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <Label htmlFor="opening-needs" className="text-[10px] font-normal text-muted-foreground">Needs so far</Label>
+                <Label htmlFor="opening-needs" className="text-[11px] font-normal text-muted-foreground">Needs so far</Label>
                 <Input id="opening-needs" value={openingNeeds} onChange={(event) => { setOpeningNeeds(event.target.value); setError(null) }} inputMode="decimal" placeholder="0" className="h-8 font-data text-xs" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="opening-wants" className="text-[10px] font-normal text-muted-foreground">Wants so far</Label>
+                <Label htmlFor="opening-wants" className="text-[11px] font-normal text-muted-foreground">Wants so far</Label>
                 <Input id="opening-wants" value={openingWants} onChange={(event) => { setOpeningWants(event.target.value); setError(null) }} inputMode="decimal" placeholder="0" className="h-8 font-data text-xs" />
               </div>
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
               This records one opening expense per bucket so safe-to-spend doesn&apos;t pretend earlier spending was free.
             </p>
           </details>
@@ -317,11 +318,11 @@ export function Onboarding() {
             <ArrowRight className="size-4" />
           </Button>
 
-          <p className="mt-3 text-center text-[10px] leading-relaxed text-muted-foreground/80">
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
             You can change this plan any time. Savings are reserved, not spent.
           </p>
         </form>
       </div>
-    </div>
+    </main>
   )
 }

@@ -70,6 +70,7 @@ export function parseRupeeInput(input: string): number | null {
 export function parseMaybeRupeeInput(input: string): number | null {
   const trimmed = input.trim()
   if (!trimmed) return 0
+  if (trimmed === '0' || /^0+(\.0{0,2})?$/.test(trimmed)) return 0
   return parseRupeeInput(trimmed)
 }
 

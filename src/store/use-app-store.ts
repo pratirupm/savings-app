@@ -97,6 +97,7 @@ type AppState = {
   addGoal: (input: GoalInput) => void
   updateGoal: (id: string, input: GoalInput) => void
   archiveGoal: (id: string) => void
+  unarchiveGoal: (id: string) => void
   addRule: (input: RuleInput) => void
   updateRule: (id: string, input: RuleInput) => void
   deleteRule: (id: string) => void
@@ -107,6 +108,7 @@ type AppState = {
   addCategory: (name: string, kind: CategoryKind, icon: string) => void
   updateCategory: (id: string, patch: { name?: string; icon?: string }) => void
   archiveCategory: (id: string) => void
+  unarchiveCategory: (id: string) => void
   importData: (data: AppData) => Promise<void>
   restoreSnapshot: (id: number) => Promise<void>
   reset: () => Promise<void>
@@ -120,6 +122,7 @@ type AppState = {
 let baseMeta: DocMeta | null = null
 let saveQueue: Promise<void> = Promise.resolve()
 let queuedData: AppData | null = null
+let dataEpoch = 0
 
 function metaFromDoc(doc: StoredDoc): DocMeta {
   return {
@@ -151,8 +154,9 @@ export const useAppStore = create<AppState>((set, get) => {
   function enqueueSave(data: AppData) {
     queuedData = data
     set({ dirty: true })
+    const epoch = dataEpoch
     saveQueue = saveQueue.then(async () => {
-      if (!queuedData || !baseMeta) return
+      if (!queuedData || !baseMeta || epoch !== dataEpoch) return
       const nextData = queuedData
       queuedData = null
       try {
@@ -175,7 +179,13 @@ export const useAppStore = create<AppState>((set, get) => {
     const state = get()
     if (!state.data || state.status !== 'ready') return
     const next = updater(structuredClone(state.data))
-    set({ data: next })
+    try {
+      validateAppData(next)
+    } catch (error) {
+      set({ error: error instanceof Error ? error.message : 'That change is not valid.' })
+      return
+    }
+    set({ data: next, error: null })
     enqueueSave(next)
   }
 
@@ -198,7 +208,7 @@ export const useAppStore = create<AppState>((set, get) => {
         const doc = await loadDocument()
         if (!doc) {
           baseMeta = null
-          set({ status: 'onboarding', data: null, meta: null })
+          set({ status: 'onboarding', data: null, meta: null, dirty: false })
           return
         }
         if (doc.schemaVersion > 1) {
@@ -208,6 +218,7 @@ export const useAppStore = create<AppState>((set, get) => {
             data: doc.data,
             meta: metaFromDoc(doc),
             error: 'This document was created by a newer version of Bachat.',
+            dirty: false,
           })
           return
         }
@@ -220,6 +231,7 @@ export const useAppStore = create<AppState>((set, get) => {
           meta: baseMeta,
           lastExport,
           error: null,
+          dirty: false,
         })
         void get().refreshStorage()
         if (navigator.storage?.persist) void navigator.storage.persist().catch(() => {})
@@ -228,7 +240,7 @@ export const useAppStore = create<AppState>((set, get) => {
           error instanceof Error
             ? error.message
             : 'Browser storage could not be opened. Private mode may be blocking IndexedDB.'
-        set({ status: 'error', error: message })
+        set({ status: 'error', error: message, dirty: false })
       }
     },
 
@@ -261,6 +273,7 @@ export const useAppStore = create<AppState>((set, get) => {
         })
       }
       try {
+        validateAppData(data)
         let doc: StoredDoc
         if (baseMeta) {
           doc = await commitDocument(data, baseMeta)
@@ -270,9 +283,9 @@ export const useAppStore = create<AppState>((set, get) => {
         baseMeta = metaFromDoc(doc)
         set({ status: 'ready', data, meta: baseMeta, error: null, dirty: false })
       } catch (error) {
-        set({
-          error: error instanceof Error ? error.message : 'Could not create your plan.',
-        })
+        const message = error instanceof Error ? error.message : 'Could not create your plan.'
+        set({ error: message })
+        throw error
       }
     },
 
@@ -406,6 +419,17 @@ export const useAppStore = create<AppState>((set, get) => {
         ),
         recurringRules: data.recurringRules.map((rule) =>
           rule.goalId === id ? { ...rule, goalId: null } : rule,
+        ),
+      }))
+    },
+
+    unarchiveGoal: (id) => {
+      mutate((data) => ({
+        ...data,
+        goals: data.goals.map((goal) =>
+          goal.id === id
+            ? { ...goal, archived: false, updatedAt: new Date().toISOString() }
+            : goal,
         ),
       }))
     },
@@ -547,6 +571,17 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     archiveCategory: (id) => {
+      const state = get()
+      if (
+        state.data?.recurringRules.some(
+          (rule) => rule.active && rule.categoryId === id,
+        )
+      ) {
+        set({
+          error: 'Pause or change the recurring items that use this category before archiving it.',
+        })
+        return
+      }
       mutate((data) => ({
         ...data,
         categories: data.categories.map((category) =>
@@ -555,12 +590,24 @@ export const useAppStore = create<AppState>((set, get) => {
       }))
     },
 
+    unarchiveCategory: (id) => {
+      mutate((data) => ({
+        ...data,
+        categories: data.categories.map((category) =>
+          category.id === id ? { ...category, archived: false } : category,
+        ),
+      }))
+    },
+
     importData: async (incoming) => {
       if (!baseMeta) throw new Error('No document is open.')
       const validated = validateAppData(incoming)
+      dataEpoch += 1
+      queuedData = null
+      await saveQueue.catch(() => {})
       const result = await replaceDocument(validated, 'pre-import', baseMeta)
       baseMeta = metaFromDoc(result.doc)
-      await clearLastExport()
+      await clearLastExport().catch(() => {})
       notifyOtherTabs(baseMeta)
       set({
         status: 'ready',
@@ -578,9 +625,12 @@ export const useAppStore = create<AppState>((set, get) => {
       const snapshot = await getSnapshot(id)
       if (!snapshot) throw new Error('That snapshot no longer exists.')
       const validated = validateAppData(snapshot.data)
+      dataEpoch += 1
+      queuedData = null
+      await saveQueue.catch(() => {})
       const result = await replaceDocument(validated, 'pre-restore', baseMeta)
       baseMeta = metaFromDoc(result.doc)
-      await clearLastExport()
+      await clearLastExport().catch(() => {})
       notifyOtherTabs(baseMeta)
       set({
         status: 'ready',
@@ -594,6 +644,9 @@ export const useAppStore = create<AppState>((set, get) => {
 
     reset: async () => {
       if (!baseMeta) return
+      dataEpoch += 1
+      queuedData = null
+      await saveQueue.catch(() => {})
       const result = await replaceDocument(emptyAppData(), 'pre-reset', baseMeta)
       baseMeta = metaFromDoc(result.doc)
       await clearLastExport()

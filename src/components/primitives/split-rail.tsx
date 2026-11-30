@@ -101,7 +101,7 @@ export function SplitRail({
             >
               <div
                 className={cn(
-                  'h-full rounded-full transition-[width] duration-500 ease-out',
+                  'h-full rounded-full transition-[width] duration-300 ease-out',
                   overflow && 'opacity-90',
                 )}
                 style={{
@@ -129,7 +129,7 @@ export function SplitRail({
                   style={{ backgroundColor: segment.color }}
                 />
                 {segment.label}
-                <span className="font-data text-[10px] text-muted-foreground">
+                <span className="font-data text-[11px] text-muted-foreground">
                   {Math.round(segment.bps / 100)}%
                 </span>
               </dt>
@@ -141,17 +141,17 @@ export function SplitRail({
               >
                 {formatINR(segment.actual, { whole: true })}
               </dd>
-              <dd className="mt-0.5 text-[9px] text-muted-foreground">
+              <dd className="mt-0.5 text-[11px] text-muted-foreground">
                 of {formatINR(segment.target, { whole: true })}
               </dd>
               {segment.key !== 'savings' ? (
-                <dd className="mt-0.5 text-[10px] text-muted-foreground">
+                <dd className="mt-0.5 text-[11px] text-muted-foreground">
                   {over
                     ? `${formatINR(segment.actual - segment.target, { whole: true })} over`
                     : `${formatINR(segment.target - segment.actual, { whole: true })} left`}
                 </dd>
               ) : (
-                <dd className="mt-0.5 text-[10px] text-muted-foreground">
+                <dd className="mt-0.5 text-[11px] text-muted-foreground">
                   {segment.ratio >= 1
                     ? segment.actual > segment.target
                       ? `${formatINR(segment.actual - segment.target, { whole: true })} extra`
@@ -162,7 +162,7 @@ export function SplitRail({
               {onOpenBucket ? (
                 <button
                   type="button"
-                  className="mt-1 text-[10px] text-muted-foreground underline decoration-border/70 underline-offset-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="mt-1 text-[11px] text-muted-foreground underline decoration-border/70 underline-offset-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   onClick={() => onOpenBucket(segment.key)}
                 >
                   View entries

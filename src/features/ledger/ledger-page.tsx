@@ -39,6 +39,7 @@ import { MonthSwitcher } from '@/components/primitives/month-switcher'
 import { CategoryIcon } from '@/components/primitives/category-icon'
 import { EmptyState } from '@/components/primitives/empty-state'
 import { useSelectedMonth } from '@/hooks/use-selected-month'
+import { useToday } from '@/hooks/use-today'
 import { useAppStore } from '@/store/use-app-store'
 import {
   buildMonthSummary,
@@ -46,7 +47,7 @@ import {
 } from '@/domain/budget'
 import { getScheduledItems, canPostScheduledItem } from '@/domain/schedule'
 import { formatINR } from '@/domain/money'
-import { longDate, monthLabel, shortDate, todayISO } from '@/domain/dates'
+import { longDate, monthLabel, shortDate } from '@/domain/dates'
 import type { Entry, ScheduledItem } from '@/domain/types'
 import { cn } from '@/lib/utils'
 
@@ -90,13 +91,14 @@ export function LedgerPage() {
   const [scheduledOpen, setScheduledOpen] = useState(true)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  const today = useToday()
   const summary = useMemo(
-    () => (data ? buildMonthSummary(data, month, todayISO()) : null),
-    [data, month],
+    () => (data ? buildMonthSummary(data, month, today) : null),
+    [data, month, today],
   )
   const scheduled = useMemo(
-    () => (data ? getScheduledItems(data, month, todayISO()) : []),
-    [data, month],
+    () => (data ? getScheduledItems(data, month, today) : []),
+    [data, month, today],
   )
   const dueScheduled = scheduled.filter(
     (item) => item.status === 'postable' || item.status === 'upcoming' || item.status === 'skipped',
@@ -180,7 +182,7 @@ export function LedgerPage() {
     <div>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary" />
             Every entry
           </div>
@@ -260,7 +262,7 @@ export function LedgerPage() {
             <span className="flex items-center gap-2 text-xs font-medium">
               <CalendarClock className="size-3.5 text-primary" />
               Scheduled for {monthLabel(month)}
-              <Badge variant="secondary" className="h-5 text-[9px] text-muted-foreground">
+              <Badge variant="secondary" className="h-5 text-[11px] text-muted-foreground">
                 {dueScheduled.filter((item) => item.status === 'postable').length} due
               </Badge>
             </span>
@@ -281,7 +283,7 @@ export function LedgerPage() {
                         <p className={cn('truncate text-xs', skipped && 'text-muted-foreground line-through')}>
                           {item.rule.label}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {shortDate(item.dueDate)} · {formatINR(item.amountPaise, { whole: true })} ·{' '}
                           {item.status === 'postable'
                             ? 'Posting is manual'
@@ -292,26 +294,26 @@ export function LedgerPage() {
                       </div>
                     </div>
                     {skipped ? (
-                      <Button size="sm" variant="ghost" className="h-8 text-[10px]" onClick={() => unskipScheduled(item.rule.id, month)}>
+                      <Button size="sm" variant="ghost" className="h-8 text-[11px]" onClick={() => unskipScheduled(item.rule.id, month)}>
                         <Undo2 className="size-3" />
                         Unskip
                       </Button>
                     ) : item.status === 'postable' ? (
                       <div className="flex gap-1.5">
-                        <Button size="sm" variant="secondary" className="h-8 text-[10px]" onClick={() => skip(item)}>
+                        <Button size="sm" variant="secondary" className="h-8 text-[11px]" onClick={() => skip(item)}>
                           Skip
                         </Button>
-                        <Button size="sm" className="h-8 text-[10px]" onClick={() => post(item)}>
+                        <Button size="sm" className="h-8 text-[11px]" onClick={() => post(item)}>
                           Post now
                         </Button>
                       </div>
                     ) : (
-                      <span className="text-[10px] text-muted-foreground">Due later</span>
+                      <span className="text-[11px] text-muted-foreground">Due later</span>
                     )}
                   </div>
                 )
               })}
-              <p className="py-2 text-[10px] text-muted-foreground">
+              <p className="py-2 text-[11px] text-muted-foreground">
                 Nothing posts automatically. You review each occurrence.
               </p>
             </div>
@@ -325,10 +327,10 @@ export function LedgerPage() {
             {groups.map(([date, groupEntries]) => (
               <section key={date}>
                 <div className="mb-1.5 flex items-baseline justify-between px-1">
-                  <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  <h2 className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                     {longDate(date)}
                   </h2>
-                  <span className="font-data text-[10px] text-muted-foreground">
+                  <span className="font-data text-[11px] text-muted-foreground">
                     {groupEntries.length} {groupEntries.length === 1 ? 'entry' : 'entries'}
                   </span>
                 </div>
@@ -349,16 +351,16 @@ export function LedgerPage() {
                               {category?.name ?? 'Unknown category'}
                             </p>
                             {entry.type === 'refund' ? (
-                              <span className="rounded border border-primary/20 bg-primary/5 px-1 py-px text-[8px] uppercase tracking-wide text-primary">Refund</span>
+                              <span className="rounded border border-primary/20 bg-primary/5 px-1 py-px text-[11px] uppercase tracking-wide text-primary">Refund</span>
                             ) : null}
                             {entry.type === 'saving_adjustment' ? (
-                              <span className="rounded border border-warning/20 bg-warning/5 px-1 py-px text-[8px] uppercase tracking-wide text-warning">Correction</span>
+                              <span className="rounded border border-warning/20 bg-warning/5 px-1 py-px text-[11px] uppercase tracking-wide text-warning">Correction</span>
                             ) : null}
                             {entry.recurring ? (
-                              <span className="rounded border border-border/70 px-1 py-px text-[8px] uppercase tracking-wide text-muted-foreground">Recurring</span>
+                              <span className="rounded border border-border/70 px-1 py-px text-[11px] uppercase tracking-wide text-muted-foreground">Recurring</span>
                             ) : null}
                           </div>
-                          <p className="truncate text-[10px] text-muted-foreground">
+                          <p className="truncate text-[11px] text-muted-foreground">
                             {entry.note || (entry.type === 'income' ? 'Income' : entry.type === 'saving' ? 'Transfer to savings' : 'Expense')}
                           </p>
                         </div>
@@ -393,7 +395,7 @@ export function LedgerPage() {
             ))}
             <Link
               to={`/plan?tab=recurring&m=${month}`}
-              className="inline-flex items-center gap-1 text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
               Manage recurring items <ChevronRight className="size-3" />
             </Link>

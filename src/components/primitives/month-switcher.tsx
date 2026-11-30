@@ -85,7 +85,7 @@ export function MonthSwitcher({
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-72 p-3">
+        <PopoverContent align="start" className="w-72 p-3" aria-label="Choose a month">
           <div className="mb-3 flex items-center justify-between">
             <Button
               variant="ghost"

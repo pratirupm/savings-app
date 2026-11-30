@@ -19,10 +19,12 @@ export function monthsRemainingInclusive(targetMonth: string, currentMonth = tod
 
 export function goalProgressFor(goal: Goal, data: AppData): GoalProgress {
   const taggedPaise = goalTaggedNet(data.entries, goal.id)
-  const progressPaise = goal.openingPaise + taggedPaise
+  const progressPaise = Math.max(0, goal.openingPaise + taggedPaise)
   const remainingPaise = Math.max(0, goal.targetPaise - progressPaise)
   const percent =
-    goal.targetPaise > 0 ? Math.min(1, progressPaise / goal.targetPaise) : null
+    goal.targetPaise > 0
+      ? Math.max(0, Math.min(1, progressPaise / goal.targetPaise))
+      : null
   const currentMonth = todayMonthKey()
 
   let status: GoalProgress['status'] = 'on-track'

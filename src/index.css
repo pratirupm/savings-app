@@ -72,12 +72,12 @@
   --secondary: oklch(0.24 0.012 260);
   --secondary-foreground: oklch(0.94 0.006 95);
   --muted: oklch(0.225 0.012 260);
-  --muted-foreground: oklch(0.79 0.008 260);
+  --muted-foreground: oklch(0.845 0.006 260);
   --accent: oklch(0.255 0.014 260);
   --accent-foreground: oklch(0.96 0.006 95);
-  --destructive: oklch(0.81 0.13 28);
+  --destructive: oklch(0.88 0.11 28);
   --border: oklch(0.295 0.012 260);
-  --input: oklch(0.355 0.012 260);
+  --input: oklch(0.54 0.012 260);
   --ring: oklch(0.868 0.092 168);
 
   --savings: oklch(0.868 0.092 168);
@@ -202,6 +202,19 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  @media (max-width: 767px) {
+    [data-slot="button"]:not([data-size="icon-xs"]) {
+      min-height: 2.75rem;
+    }
+    [data-slot="tabs-trigger"] {
+      min-height: 2.5rem;
+    }
+  }
+
+  [data-sonner-toaster] {
+    --width: min(356px, calc(100vw - 24px));
   }
 
   .safe-bottom {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
@@ -25,10 +25,11 @@ import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { CategoryIcon } from '@/components/primitives/category-icon'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useSelectedMonth } from '@/hooks/use-selected-month'
 import { useAppStore } from '@/store/use-app-store'
 import type { Entry, EntryType } from '@/domain/types'
 import { formatINR, paiseToInputValue, parseRupeeInput } from '@/domain/money'
-import { todayISO } from '@/domain/dates'
+import { currentMonthKey, daysInMonthKey, todayISO } from '@/domain/dates'
 import { cn } from '@/lib/utils'
 
 type UiType = 'expense' | 'income' | 'saving'
@@ -68,11 +69,13 @@ function entryTypeFor(uiType: UiType, refund: boolean, adjustment: boolean): Ent
 
 export function EntrySheet() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { month: selectedMonth } = useSelectedMonth()
   const isMobile = useIsMobile()
   const data = useAppStore((state) => state.data)
   const addEntry = useAppStore((state) => state.addEntry)
   const updateEntry = useAppStore((state) => state.updateEntry)
   const deleteEntry = useAppStore((state) => state.deleteEntry)
+  const status = useAppStore((state) => state.status)
 
   const newType = searchParams.get('new')
   const editId = searchParams.get('edit')
@@ -95,6 +98,7 @@ export function EntrySheet() {
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const dateRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -117,7 +121,13 @@ export function EntrySheet() {
     setRefund(false)
     setAdjustment(false)
     setAmount(prefillAmount ? paiseToInputValue(Number(prefillAmount)) : '')
-    setDate(todayISO())
+    const defaultDay =
+      selectedMonth === currentMonthKey()
+        ? Math.min(new Date().getDate(), daysInMonthKey(selectedMonth))
+        : 1
+    setDate(
+      `${selectedMonth}-${String(defaultDay).padStart(2, '0')}`,
+    )
     setNote('')
     setGoalId(prefillGoal ?? 'none')
     setError(null)
@@ -134,7 +144,7 @@ export function EntrySheet() {
     setCategoryId(firstCategory?.id ?? '')
     // Only run when the sheet is opened for a different intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, editId, newType, existing?.id])
+  }, [open, editId, newType, existing?.id, selectedMonth])
 
   if (!data) return null
 
@@ -177,6 +187,10 @@ export function EntrySheet() {
   }
 
   function save() {
+    if (status !== 'ready') {
+      setError('Bachat is read-only until you reload the latest data.')
+      return
+    }
     if (!amountPaise) {
       setError('Enter an amount greater than zero.')
       return
@@ -187,6 +201,7 @@ export function EntrySheet() {
     }
     if (!date) {
       setError('Choose a date.')
+      dateRef.current?.focus()
       return
     }
     const type = entryTypeFor(uiType, refund, adjustment)
@@ -227,6 +242,10 @@ export function EntrySheet() {
 
   function handleDelete() {
     if (!existing) return
+    if (status !== 'ready') {
+      setError('Bachat is read-only until you reload the latest data.')
+      return
+    }
     if (!deleting) {
       setDeleting(true)
       return
@@ -251,7 +270,7 @@ export function EntrySheet() {
         )}
       >
         <SheetHeader className="border-b border-border/70 px-5 pb-4 pt-5 text-left">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
             <TypeIcon className="size-3.5" />
             {existing ? 'Edit entry' : 'New entry'}
           </div>
@@ -319,7 +338,7 @@ export function EntrySheet() {
                   <RotateCcw className="size-3.5 text-muted-foreground" />
                   Refund
                 </div>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
                   Lowers this category's spend. Never counts as income.
                 </p>
               </div>
@@ -334,7 +353,7 @@ export function EntrySheet() {
                   <RotateCcw className="size-3.5 text-muted-foreground" />
                   Correction or withdrawal
                 </div>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
                   Subtracts from savings. Not an expense.
                 </p>
               </div>
@@ -396,14 +415,17 @@ export function EntrySheet() {
               <Label htmlFor="entry-date">Date</Label>
               <Input
                 id="entry-date"
+                ref={dateRef}
                 type="date"
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
                 disabled={Boolean(existing?.recurring)}
                 className="h-10"
+                aria-invalid={!date}
+                aria-describedby={error ? 'entry-error' : undefined}
               />
               {existing?.recurring ? (
-                <p className="text-[9px] leading-relaxed text-muted-foreground">
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
                   The date is locked to its scheduled occurrence month. Edit the template for future months.
                 </p>
               ) : null}
@@ -424,7 +446,7 @@ export function EntrySheet() {
 
           {uiType === 'income' ? (
             <div className="flex items-start gap-2 rounded-lg border border-primary/15 bg-primary/5 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
-              <Badge variant="secondary" className="mt-0.5 shrink-0 border-primary/20 bg-primary/10 text-[9px] text-primary">
+              <Badge variant="secondary" className="mt-0.5 shrink-0 border-primary/20 bg-primary/10 text-[11px] text-primary">
                 Save first
               </Badge>
               After saving income, move your savings amount before spending the rest.
@@ -432,7 +454,7 @@ export function EntrySheet() {
           ) : null}
 
           {error ? (
-            <p role="alert" className="text-xs text-destructive">
+            <p id="entry-error" role="alert" className="text-xs text-destructive">
               {error}
             </p>
           ) : null}

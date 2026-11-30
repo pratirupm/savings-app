@@ -135,6 +135,28 @@ describe('goals', () => {
     expect(progress.status).toBe('overfunded')
     expect(progress.requiredMonthlyPaise).toBe(0)
   })
+
+  it('clamps goal progress at zero after a larger correction', () => {
+    const data = baseData()
+    const now = new Date().toISOString()
+    const goal: Goal = {
+      id: 'gol_negative',
+      name: 'Small goal',
+      targetPaise: 1_000_000,
+      targetMonth: null,
+      openingPaise: 0,
+      archived: false,
+      createdAt: now,
+      updatedAt: now,
+    }
+    data.goals.push(goal)
+    addEntry(data, { type: 'saving', amountPaise: 20_000, categoryId: 'cat_savings_emergency', goalId: goal.id })
+    addEntry(data, { type: 'saving_adjustment', amountPaise: 50_000, categoryId: 'cat_savings_emergency', goalId: goal.id })
+    const progress = goalProgressFor(goal, data)
+    expect(progress.progressPaise).toBe(0)
+    expect(progress.percent).toBe(0)
+    expect(progress.remainingPaise).toBe(1_000_000)
+  })
 })
 
 describe('scheduled entries', () => {

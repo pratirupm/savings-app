@@ -331,6 +331,10 @@ export type ImportPreview = {
   lostEntries: number
   lostRules: number
   lostGoals: number
+  lostCategories: number
+  lostPlans: number
+  incomingCategories: number
+  currentCategories: number
   incomingDateRange: string | null
   currentDateRange: string | null
   exportedAt: string
@@ -344,6 +348,10 @@ export function buildImportPreview(
   const incomingEntryIds = new Set(incoming.entries.map((entry) => entry.id))
   const incomingRuleIds = new Set(incoming.recurringRules.map((rule) => rule.id))
   const incomingGoalIds = new Set(incoming.goals.map((goal) => goal.id))
+  const incomingCategoryIds = new Set(incoming.categories.map((category) => category.id))
+  const incomingPlanMonths = new Set(Object.keys(incoming.plans))
+  const lostCategories = current.categories.filter((category) => !incomingCategoryIds.has(category.id)).length
+  const lostPlans = Object.keys(current.plans).filter((month) => !incomingPlanMonths.has(month)).length
   const dates = incoming.entries.map((entry) => entry.date).sort()
   const currentDates = current.entries.map((entry) => entry.date).sort()
   return {
@@ -353,6 +361,10 @@ export function buildImportPreview(
     lostEntries: current.entries.filter((entry) => !incomingEntryIds.has(entry.id)).length,
     lostRules: current.recurringRules.filter((rule) => !incomingRuleIds.has(rule.id)).length,
     lostGoals: current.goals.filter((goal) => !incomingGoalIds.has(goal.id)).length,
+    lostCategories,
+    lostPlans,
+    incomingCategories: incoming.categories.length,
+    currentCategories: current.categories.length,
     incomingDateRange:
       dates.length > 0 ? `${dates[0]} → ${dates[dates.length - 1]}` : null,
     currentDateRange:

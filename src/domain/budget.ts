@@ -211,7 +211,7 @@ export function buildMonthSummary(
         )
       : 0
 
-  const safeToSpendPaise = future ? 0 : rawSafe
+  const safeToSpendPaise = rawSafe
   const days = current ? daysLeftInMonth(month, today) : 0
   const dailySafePaise =
     current && incomePaise > 0 && safeToSpendPaise > 0 && days > 0

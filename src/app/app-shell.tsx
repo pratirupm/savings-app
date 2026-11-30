@@ -61,14 +61,14 @@ function BackupChip() {
           <>
             <span className="font-medium text-foreground/90">Backup</span>{' '}
             {stale ? 'is due' : 'is current'}
-            <span className="block text-[10px] opacity-80">
+            <span className="block text-[11px] opacity-80">
               Last export {days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} ago`}
             </span>
           </>
         ) : (
           <>
             <span className="font-medium text-foreground/90">No backup yet</span>
-            <span className="block text-[10px] opacity-80">Export from Settings</span>
+            <span className="block text-[11px] opacity-80">Export from Settings</span>
           </>
         )}
       </div>
@@ -86,6 +86,7 @@ export function AppShell() {
   const dismissConflict = useAppStore((state) => state.dismissConflict)
   const retrySave = useAppStore((state) => state.retrySave)
   const dirty = useAppStore((state) => state.dirty)
+  const readOnly = status === 'conflict' || status === 'readonly'
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -98,7 +99,7 @@ export function AppShell() {
     document.title = `${titles[location.pathname] ?? 'Bachat'} · Bachat`
     const main = document.getElementById('main-content')
     main?.focus({ preventScroll: true })
-  }, [location.pathname, month])
+  }, [location.pathname])
 
   function openEntry(type: 'expense' | 'income' | 'saving' = 'expense') {
     const next = new URLSearchParams(searchParams)
@@ -120,14 +121,14 @@ export function AppShell() {
           <BrandMark size={30} />
           <div className="leading-none">
             <div className="text-[15px] font-semibold tracking-tight">Bachat</div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
               Save first
             </div>
           </div>
         </div>
 
         <div className="px-3 pt-3">
-          <Button className="w-full justify-start gap-2" onClick={() => openEntry('expense')}>
+          <Button className="w-full justify-start gap-2" disabled={readOnly} onClick={() => openEntry('expense')}>
             <Plus className="size-4" />
             Add entry
           </Button>
@@ -169,7 +170,7 @@ export function AppShell() {
 
         <div className="mt-auto">
           <BackupChip />
-          <div className="flex items-center gap-2 px-4 py-3 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-2 px-4 py-3 text-[11px] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary/70" />
             Local · private · offline
           </div>
@@ -177,7 +178,7 @@ export function AppShell() {
       </aside>
 
       <div className="lg:pl-[232px]">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 lg:hidden">
+        <header className="sticky top-[env(safe-area-inset-top)] z-30 flex h-14 items-center justify-between border-b border-border/60 bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 lg:hidden">
           <div className="flex items-center gap-2">
             <BrandMark size={24} />
             <span className="text-sm font-semibold tracking-tight">Bachat</span>
@@ -232,8 +233,12 @@ export function AppShell() {
 
         <main
           id="main-content"
+          aria-label="Page content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 outline-none sm:px-6 lg:px-8 lg:pb-12 lg:pt-7"
+          className={cn(
+            'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 outline-none sm:px-6 lg:px-8 lg:pb-12 lg:pt-7',
+            readOnly && 'pointer-events-none select-none opacity-60',
+          )}
         >
           <Routes>
             <Route path="/" element={<MonthPage />} />
@@ -256,6 +261,8 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => openEntry('expense')}
+              disabled={readOnly}
+              aria-disabled={readOnly}
               className="-mt-5 flex size-12 items-center justify-center rounded-full border border-primary/20 bg-primary text-primary-foreground shadow-lg shadow-black/20 transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               aria-label="Add an entry"
             >
@@ -293,7 +300,7 @@ function MobileNavLink({
       end={end}
       className={({ isActive }) =>
         cn(
-          'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[10px] transition-colors',
+          'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[11px] transition-colors',
           isActive ? 'text-primary' : 'text-muted-foreground',
         )
       }

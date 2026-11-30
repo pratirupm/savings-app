@@ -7,10 +7,11 @@ import { PwaManager } from '@/components/pwa/pwa-manager'
 import { BrandMark } from '@/components/primitives/brand-mark'
 import { Button } from '@/components/ui/button'
 import { AlertCircle, RefreshCw } from 'lucide-react'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-5 bg-background">
+    <div role="status" aria-live="polite" className="flex min-h-svh flex-col items-center justify-center gap-5 bg-background">
       <BrandMark size={40} />
       <div className="space-y-2 text-center">
         <p className="text-sm font-medium">Bachat</p>
@@ -25,7 +26,7 @@ function LoadingScreen() {
 
 function ErrorScreen({ message }: { message: string }) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6">
       <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-card text-destructive">
         <AlertCircle className="size-5" />
       </div>
@@ -41,7 +42,7 @@ function ErrorScreen({ message }: { message: string }) {
         <RefreshCw className="size-4" />
         Try again
       </Button>
-    </div>
+    </main>
   )
 }
 
@@ -49,6 +50,7 @@ export default function App() {
   const status = useAppStore((state) => state.status)
   const error = useAppStore((state) => state.error)
   const hydrate = useAppStore((state) => state.hydrate)
+  const isMobile = useIsMobile()
   const started = useRef(false)
 
   useEffect(() => {
@@ -67,7 +69,12 @@ export default function App() {
     <>
       {content}
       <PwaManager />
-      <Toaster position="bottom-right" richColors closeButton />
+      <Toaster
+        position={isMobile ? 'top-center' : 'bottom-right'}
+        offset={12}
+        richColors={false}
+        closeButton
+      />
     </>
   )
 }
