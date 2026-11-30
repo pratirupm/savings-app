@@ -327,7 +327,7 @@ function BudgetTab({ month }: { month: string }) {
       <section className="rounded-xl border border-border/80 bg-card p-5 lg:col-span-5">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium">What this makes</h2>
-          <Sparkles className="size-3.5 text-muted-foreground/60" />
+          <Sparkles className="size-3.5 text-muted-foreground" />
         </div>
         {preview ? (
           <>
@@ -348,6 +348,7 @@ function BudgetTab({ month }: { month: string }) {
                   <Progress
                     value={incomePaise ? ((amount as number) / incomePaise) * 100 : 0}
                     className="mt-1.5 h-1.5"
+                    aria-label={`${label as string} share of planned income`}
                   />
                 </div>
               ))}
@@ -766,7 +767,7 @@ function GoalsTab({ month }: { month: string }) {
                 <div className="font-data text-lg">{formatINR(progressPaise, { whole: true })}</div>
                 <div className="text-[10px] text-muted-foreground">of {formatINR(goal.targetPaise, { whole: true })}</div>
               </div>
-              <Progress value={Math.min(100, (percent ?? 0) * 100)} className="mt-2 h-1.5" />
+              <Progress value={Math.min(100, (percent ?? 0) * 100)} className="mt-2 h-1.5" aria-label={`${goal.name} progress`} />
               <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
                 <span>{formatPercent(percent)}</span>
                 <span>{remainingPaise === 0 ? 'Funded' : `${formatINR(remainingPaise, { whole: true })} to go`}</span>

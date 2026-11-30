@@ -105,7 +105,7 @@ function NextPanel({
     <div className="flex h-full flex-col rounded-xl border border-border/80 bg-card p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">What&apos;s next</h2>
-        <Sparkles className="size-3.5 text-muted-foreground/60" />
+        <Sparkles className="size-3.5 text-muted-foreground" />
       </div>
 
       {!hasContent ? (
@@ -115,7 +115,7 @@ function NextPanel({
           </p>
           <Link
             to={`/plan?tab=goals&m=${summary.month}`}
-            className="text-xs text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-6 items-center text-xs text-primary underline-offset-4 hover:underline"
           >
             Create a goal
           </Link>
@@ -174,7 +174,7 @@ function NextPanel({
             </span>
             <span className="font-data text-primary">{formatPercent(goal.percent)}</span>
           </div>
-          <Progress value={(goal.percent ?? 0) * 100} className="mt-1.5 h-1.5" />
+          <Progress value={(goal.percent ?? 0) * 100} className="mt-1.5 h-1.5" aria-label={`${goal.goal.name} progress`} />
           <p className="mt-1.5 text-[10px] text-muted-foreground">
             {goal.remainingPaise === 0
               ? 'Funded. Nicely done.'
@@ -428,7 +428,7 @@ export function MonthPage() {
                       <span className="font-data text-foreground">
                         {formatINR(summary.savingsTotalPaise, { whole: true })}
                       </span>
-                      <span className="text-muted-foreground/60">of</span>
+                      <span className="text-muted-foreground">of</span>
                       <span className="font-data text-muted-foreground">
                         {formatINR(summary.savings.targetPaise, { whole: true })}
                       </span>
@@ -442,6 +442,7 @@ export function MonthPage() {
                   <Progress
                     value={Math.min(100, (savingsRatio ?? 0) * 100)}
                     className="mt-2 h-1.5"
+                    aria-label="Savings progress against this month's target"
                   />
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-[10px] text-muted-foreground">
@@ -479,27 +480,27 @@ export function MonthPage() {
                     <TrendingUp className="size-3" />
                     At plan pace: {formatINR(summary.annualProjectionPaise, { whole: true })}/year ·{' '}
                     {formatINR(summary.fiveYearProjectionPaise, { whole: true })} over 5 years.
-                    <span className="text-muted-foreground/60">Excludes returns.</span>
+                    <span className="text-muted-foreground">Excludes returns.</span>
                   </div>
                   <details className="group mt-1">
-                    <summary className="cursor-pointer list-none text-[10px] text-muted-foreground/70 underline-offset-2 hover:text-foreground hover:underline">
+                    <summary className="cursor-pointer list-none text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
                       How safe-to-spend is calculated
                     </summary>
                     <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-background/40 p-2.5 text-[10px] sm:grid-cols-4">
                       <div>
-                        <dt className="text-muted-foreground/70">Received</dt>
+                        <dt className="text-muted-foreground">Received</dt>
                         <dd className="font-data text-foreground">{formatINR(summary.incomePaise, { whole: true })}</dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground/70">Spent</dt>
+                        <dt className="text-muted-foreground">Spent</dt>
                         <dd className="font-data text-foreground">{formatINR(summary.expenseGrossPaise, { whole: true })}</dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground/70">Saved</dt>
+                        <dt className="text-muted-foreground">Saved</dt>
                         <dd className="font-data text-foreground">{formatINR(summary.savingsTotalPaise, { whole: true })}</dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground/70">Bills still due</dt>
+                        <dt className="text-muted-foreground">Bills still due</dt>
                         <dd className="font-data text-foreground">{formatINR(summary.scheduledExpenseDuePaise, { whole: true })}</dd>
                       </div>
                     </dl>
@@ -508,7 +509,7 @@ export function MonthPage() {
                         Includes a separate refund credit of {formatINR(summary.refundCreditPaise, { whole: true })}.
                       </p>
                     ) : null}
-                    <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground/70">
+                    <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
                       Safe to spend is an estimate from recorded entries, not a bank balance.
                       Log purchases when you make them; don&apos;t log card bill payments as expenses.
                     </p>

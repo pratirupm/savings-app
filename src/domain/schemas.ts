@@ -1,4 +1,7 @@
 import { z } from 'zod'
+
+// Avoid Zod's JIT `new Function` probe under the app's strict CSP.
+z.config({ jitless: true })
 import type { AppData, BackupEnvelope, Category, Entry, Goal, RecurringRule } from './types'
 import { SCHEMA_VERSION, CURRENCY, LOCALE } from './types'
 import { MAX_PAISE, isValidDateString, isValidMonthKey } from './dates'

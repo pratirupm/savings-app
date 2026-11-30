@@ -285,7 +285,7 @@ export function Onboarding() {
 
           <details className="mt-4 rounded-lg border border-border/70 bg-background/20 px-3 py-2.5">
             <summary className="cursor-pointer list-none text-[11px] text-muted-foreground">
-              Starting mid-month? Add what you already spent <span className="text-muted-foreground/60">(optional)</span>
+              Starting mid-month? Add what you already spent <span className="text-muted-foreground">(optional)</span>
             </summary>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="space-y-1">
@@ -297,7 +297,7 @@ export function Onboarding() {
                 <Input id="opening-wants" value={openingWants} onChange={(event) => { setOpeningWants(event.target.value); setError(null) }} inputMode="decimal" placeholder="0" className="h-8 font-data text-xs" />
               </div>
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground/70">
+            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
               This records one opening expense per bucket so safe-to-spend doesn&apos;t pretend earlier spending was free.
             </p>
           </details>

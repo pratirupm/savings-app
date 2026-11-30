@@ -120,7 +120,7 @@ export function AppShell() {
           <BrandMark size={30} />
           <div className="leading-none">
             <div className="text-[15px] font-semibold tracking-tight">Bachat</div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
+            <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
               Save first
             </div>
           </div>
@@ -169,7 +169,7 @@ export function AppShell() {
 
         <div className="mt-auto">
           <BackupChip />
-          <div className="flex items-center gap-2 px-4 py-3 text-[10px] text-muted-foreground/60">
+          <div className="flex items-center gap-2 px-4 py-3 text-[10px] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-primary/70" />
             Local · private · offline
           </div>

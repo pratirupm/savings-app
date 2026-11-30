@@ -310,7 +310,7 @@ export function LedgerPage() {
                   </div>
                 )
               })}
-              <p className="py-2 text-[10px] text-muted-foreground/70">
+              <p className="py-2 text-[10px] text-muted-foreground">
                 Nothing posts automatically. You review each occurrence.
               </p>
             </div>
@@ -327,7 +327,7 @@ export function LedgerPage() {
                   <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                     {longDate(date)}
                   </h2>
-                  <span className="font-data text-[10px] text-muted-foreground/60">
+                  <span className="font-data text-[10px] text-muted-foreground">
                     {groupEntries.length} {groupEntries.length === 1 ? 'entry' : 'entries'}
                   </span>
                 </div>

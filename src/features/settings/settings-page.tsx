@@ -350,7 +350,7 @@ export function SettingsPage() {
             <div className="rounded-lg border border-border/70 bg-background/25 p-3">
               <div className="flex items-center gap-2 text-[10px] text-muted-foreground"><Database className="size-3.5" /> Local database</div>
               <p className="mt-1 font-data text-sm">{storage ? formatBytes(storage.usage) : 'Unknown'} <span className="text-[10px] text-muted-foreground">used</span></p>
-              <Progress value={storagePercent} className="mt-2 h-1" />
+              <Progress value={storagePercent} className="mt-2 h-1" aria-label="Browser storage used" />
               <p className="mt-1.5 text-[10px] text-muted-foreground">{storage?.persisted ? 'Persistent storage granted' : 'Storage is best-effort'}</p>
               <Button variant="ghost" size="sm" className="mt-2 h-7 px-0 text-[10px] text-muted-foreground" onClick={() => void requestPersistence()}>Request persistence</Button>
             </div>
@@ -459,7 +459,7 @@ export function SettingsPage() {
             <p className="flex items-start gap-2"><LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-primary" /> Data is stored locally in IndexedDB and is not encrypted. Anyone using this browser profile can read it.</p>
             <p className="flex items-start gap-2"><HardDrive className="mt-0.5 size-3.5 shrink-0 text-primary" /> The browser may evict storage. Export JSON regularly; snapshots live in the same browser and are not backups.</p>
             <p className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" /> GitHub Pages project sites on the same account share an origin. If you add a custom domain later, export before moving.</p>
-            <p className="text-[10px] text-muted-foreground/70">Built for personal use. No account recovery, PIN, or cloud sync.</p>
+            <p className="text-[10px] text-muted-foreground">Built for personal use. No account recovery, PIN, or cloud sync.</p>
           </div>
         </SettingsCard>
       </div>

@@ -129,7 +129,7 @@ export function SplitRail({
                   style={{ backgroundColor: segment.color }}
                 />
                 {segment.label}
-                <span className="font-data text-[10px] text-muted-foreground/70">
+                <span className="font-data text-[10px] text-muted-foreground">
                   {Math.round(segment.bps / 100)}%
                 </span>
               </dt>
@@ -141,7 +141,7 @@ export function SplitRail({
               >
                 {formatINR(segment.actual, { whole: true })}
               </dd>
-              <dd className="mt-0.5 text-[9px] text-muted-foreground/70">
+              <dd className="mt-0.5 text-[9px] text-muted-foreground">
                 of {formatINR(segment.target, { whole: true })}
               </dd>
               {segment.key !== 'savings' ? (
