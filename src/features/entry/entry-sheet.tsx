@@ -236,6 +236,7 @@ export function EntrySheet() {
       description: existing.note || formatINR(existing.amountPaise),
     })
     close()
+    window.requestAnimationFrame(() => document.getElementById('main-content')?.focus())
   }
 
   const TypeIcon = TYPE_META[uiType].icon

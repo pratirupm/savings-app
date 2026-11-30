@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowDownLeft,
@@ -88,6 +88,7 @@ export function LedgerPage() {
   const [allMonths, setAllMonths] = useState(false)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [scheduledOpen, setScheduledOpen] = useState(true)
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   const summary = useMemo(
     () => (data ? buildMonthSummary(data, month, todayISO()) : null),
@@ -184,7 +185,7 @@ export function LedgerPage() {
             Every entry
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-[28px]">Ledger</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.03em] outline-none sm:text-[28px]">Ledger</h1>
             <span className="text-sm text-muted-foreground">{monthLabel(month)}</span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -436,6 +437,7 @@ export function LedgerPage() {
                   deleteEntry(deleteId)
                   toast.success('Entry deleted')
                   setDeleteId(null)
+                  window.requestAnimationFrame(() => headingRef.current?.focus())
                 }
               }}
             >
