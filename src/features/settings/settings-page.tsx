@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -246,14 +246,11 @@ export function SettingsPage() {
     toast.success('Default plan saved', { description: 'New months will start from this plan.' })
   }
 
-  const categoriesByKind = useMemo(() => {
-    const kinds: CategoryKind[] = ['income', 'needs', 'wants', 'savings']
-    return kinds.map((kind) => ({
-      kind,
-      label: kind === 'income' ? 'Income' : kind === 'needs' ? 'Needs' : kind === 'wants' ? 'Wants' : 'Savings',
-      items: data.categories.filter((category) => category.kind === kind),
-    }))
-  }, [data.categories])
+  const categoriesByKind = (['income', 'needs', 'wants', 'savings'] as CategoryKind[]).map((kind) => ({
+    kind,
+    label: kind === 'income' ? 'Income' : kind === 'needs' ? 'Needs' : kind === 'wants' ? 'Wants' : 'Savings',
+    items: data.categories.filter((category) => category.kind === kind),
+  }))
 
   const storagePercent = storage && storage.quota > 0 ? Math.min(100, (storage.usage / storage.quota) * 100) : 0
 

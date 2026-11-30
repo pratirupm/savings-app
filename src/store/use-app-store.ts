@@ -158,6 +158,7 @@ export const useAppStore = create<AppState>((set, get) => {
       try {
         const doc = await commitDocument(nextData, baseMeta)
         baseMeta = metaFromDoc(doc)
+        notifyOtherTabs(baseMeta)
         set({ meta: baseMeta, dirty: false, error: null })
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Could not save data.'
@@ -560,6 +561,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const result = await replaceDocument(validated, 'pre-import', baseMeta)
       baseMeta = metaFromDoc(result.doc)
       await clearLastExport()
+      notifyOtherTabs(baseMeta)
       set({
         status: 'ready',
         data: result.doc.data,
@@ -579,6 +581,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const result = await replaceDocument(validated, 'pre-restore', baseMeta)
       baseMeta = metaFromDoc(result.doc)
       await clearLastExport()
+      notifyOtherTabs(baseMeta)
       set({
         status: 'ready',
         data: result.doc.data,
@@ -594,6 +597,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const result = await replaceDocument(emptyAppData(), 'pre-reset', baseMeta)
       baseMeta = metaFromDoc(result.doc)
       await clearLastExport()
+      notifyOtherTabs(baseMeta)
       set({
         status: 'onboarding',
         data: result.doc.data,
@@ -650,4 +654,27 @@ setVersionChangeHandler(() => {
 
 export function getDocMeta(): DocMeta | null {
   return baseMeta
+}
+
+let channel: BroadcastChannel | null = null
+
+function notifyOtherTabs(meta: DocMeta) {
+  if (!channel) return
+  channel.postMessage({ docId: meta.docId, revision: meta.revision })
+}
+
+if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+  channel = new BroadcastChannel('bachat-sync')
+  channel.onmessage = () => {
+    const state = useAppStore.getState()
+    if (state.status !== 'ready') return
+    if (state.dirty) {
+      useAppStore.setState({
+        status: 'conflict',
+        error: 'Data changed in another tab. Reload to continue with the latest version.',
+      })
+      return
+    }
+    void state.hydrate()
+  }
 }
