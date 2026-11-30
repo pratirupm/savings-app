@@ -696,7 +696,7 @@ function CategoryDialog({
           ) : null}
           <div className="space-y-1.5">
             <Label>Icon</Label>
-            <div className="grid grid-cols-8 gap-1">
+            <div className="grid grid-cols-6 gap-1 sm:grid-cols-8">
               {CATEGORY_ICON_OPTIONS.map((option) => (
                 <button key={option} type="button" onClick={() => setIcon(option)} className={cn('flex size-8 items-center justify-center rounded-md border text-muted-foreground', icon === option ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border/60 hover:bg-muted/50')} aria-label={option} aria-pressed={icon === option}>
                   <CategoryIcon name={option} className="size-3.5" />
