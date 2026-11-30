@@ -1,5 +1,7 @@
 # Bachat
 
+**Live:** https://pratirupm.github.io/savings-app/
+
 A private, local-first monthly money tracker. Save first, then spend what is left.
 
 - **IndexedDB** for local storage, with JSON backup/import and CSV export

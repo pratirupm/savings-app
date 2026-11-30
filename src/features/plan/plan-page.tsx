@@ -41,6 +41,7 @@ import { EmptyState } from '@/components/primitives/empty-state'
 import { useSelectedMonth } from '@/hooks/use-selected-month'
 import { useAppStore, type GoalInput, type RuleInput } from '@/store/use-app-store'
 import {
+  allocateTargets,
   bpsToPercentages,
   percentagesToBps,
   isSplitValid,
@@ -153,11 +154,12 @@ function BudgetTab({ month }: { month: string }) {
   const splitBps = percentagesToBps(split.needs, split.wants, split.savings)
   const splitOk = isSplitValid(splitBps)
   const total = split.needs + split.wants + split.savings
-  const preview = incomePaise && splitOk
+  const allocation = incomePaise && splitOk ? allocateTargets(incomePaise, splitBps) : null
+  const preview = allocation
     ? {
-        needs: Math.floor((incomePaise * splitBps.needs) / 10000),
-        wants: Math.floor((incomePaise * splitBps.wants) / 10000),
-        savings: Math.floor((incomePaise * splitBps.savings) / 10000),
+        needs: allocation.needsPaise,
+        wants: allocation.wantsPaise,
+        savings: allocation.savingsPaise,
       }
     : null
 

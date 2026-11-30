@@ -44,7 +44,7 @@ import { useAppStore } from '@/store/use-app-store'
 import { useSelectedMonth } from '@/hooks/use-selected-month'
 import { listSnapshots, removeSnapshot, type SnapshotRecord } from '@/store/db'
 import { planForMonth } from '@/domain/budget'
-import { bpsToPercentages, percentagesToBps, isSplitValid } from '@/domain/allocation'
+import { allocateTargets, bpsToPercentages, percentagesToBps, isSplitValid } from '@/domain/allocation'
 import {
   backupToJson,
   buildImportPreview,
@@ -302,7 +302,7 @@ export function SettingsPage() {
               </div>
               {defaultIncomePaise && defaultSplitOk ? (
                 <p className="text-[10px] text-muted-foreground">
-                  Saves {formatINR(Math.floor((defaultIncomePaise * defaultSplitBps.savings) / 10000), { whole: true })}/month.
+                  Saves {formatINR(allocateTargets(defaultIncomePaise, defaultSplitBps).savingsPaise, { whole: true })}/month.
                 </p>
               ) : null}
             </div>
