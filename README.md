@@ -66,6 +66,15 @@ The GitHub Actions workflow builds and deploys `dist` to Pages. The Pages source
 
 `VITE_BASE_PATH` is derived from `actions/configure-pages`; it is not hardcoded, so project sites, user sites, and custom domains work.
 
+## Known limitations
+
+- Dark-only in v1.
+- Recurring items are reviewed manually; nothing posts automatically.
+- Import replaces all data (with a pre-import snapshot); there is no merge mode yet.
+- Receipt attachments are deferred to v1.1. The IndexedDB schema and backup version are ready for them.
+- GitHub Pages cannot send custom HTTP headers. A meta CSP is injected, but clickjacking protection via `frame-ancestors` is not enforceable from a meta tag.
+- Project Pages share the `github.io` origin with other sites on the same account; accepted for this personal deployment.
+
 ## Scope
 
 v1 intentionally does not include receipt attachments, auto-posting, merge import, light theme, bank sync, multiple accounts, card transfers, or CSV import. The IndexedDB schema and backup version leave room for receipt attachments later.
