@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="bachat-title bachat-desc">
+  <title id="bachat-title">Bachat</title>
+  <desc id="bachat-desc">A split rail of three vertical segments for needs, wants, and savings. The jade savings segment is sheared to the right.</desc>
+
+  <defs>
+    <!-- Near-black backdrop: #0e1013 base, lifted slightly at top left. -->
+    <radialGradient id="bg" cx="36%" cy="24%" r="92%">
+      <stop offset="0" stop-color="#1b2024"/>
+      <stop offset=".52" stop-color="#12161a"/>
+      <stop offset="1" stop-color="#0e1013"/>
+    </radialGradient>
+
+    <!-- Low-level light pools to keep the dark field from going flat. -->
+    <radialGradient id="glow-jade" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#9ee6c4" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#9ee6c4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-warm" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d8d3c7" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#d8d3c7" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Segment materials. Base hues: needs #d8d3c7, wants #6f7a76, savings #9ee6c4. -->
+    <linearGradient id="needs" x1="0" y1="192" x2="0" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e0dbcf"/>
+      <stop offset="1" stop-color="#d2cdc0"/>
+    </linearGradient>
+    <linearGradient id="wants" x1="0" y1="448" x2="0" y2="576" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#79847f"/>
+      <stop offset="1" stop-color="#67726e"/>
+    </linearGradient>
+    <linearGradient id="savings" x1="0" y1="576" x2="0" y2="832" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b4f1d7"/>
+      <stop offset="1" stop-color="#91ddb9"/>
+    </linearGradient>
+
+    <!--
+      Single split-rail silhouette.
+      Rail width 168. Heights: needs 256 (40%), wants 128 (20%), savings 256 (40%).
+      The lower 40% is sheared 84 to the right, with 22px rolled step corners.
+      Mark bounds: x 386..638, y 192..832.
+    -->
+    <clipPath id="rail">
+      <path d="M 386 222
+        A 30 30 0 0 1 416 192
+        L 524 192
+        A 30 30 0 0 1 554 222
+        L 554 576
+        L 616 576
+        A 22 22 0 0 1 638 598
+        L 638 802
+        A 30 30 0 0 1 608 832
+        L 500 832
+        A 30 30 0 0 1 470 802
+        L 470 576
+        L 408 576
+        A 22 22 0 0 1 386 554
+        Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background. Maskable-safe; platform masks may round or crop it. -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <ellipse cx="600" cy="720" rx="330" ry="330" fill="url(#glow-jade)"/>
+  <ellipse cx="400" cy="300" rx="320" ry="320" fill="url(#glow-warm)"/>
+
+  <!-- Split rail: one continuous silhouette, three flush color segments. -->
+  <g clip-path="url(#rail)">
+    <rect x="0" y="192" width="1024" height="256" fill="url(#needs)"/>
+    <rect x="0" y="448" width="1024" height="128" fill="url(#wants)"/>
+    <rect x="0" y="576" width="1024" height="256" fill="url(#savings)"/>
+  </g>
+
+  <!--
+    Maskable safe zone: circle cx=512 cy=512 r=410 (80% diameter).
+    Farthest mark corner is 344 from center, so the artwork sits inside it.
+    For the rounded favicon/app-icon plate, clip this canvas to a 224px-radius square
+    (see favicon.svg); for Apple touch, keep the square full-bleed background.
+  -->
+</svg>

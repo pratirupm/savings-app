@@ -1,0 +1,21 @@
+# Build output
+dist
+# Dependencies
+node_modules
+# Local files
+.env
+.env.*
+*.local
+# Screenshots and local review artifacts
+screens
+# Editor / OS
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+# Logs
+*.log
+npm-debug.log*
+
+# Playwright MCP artifacts
+.playwright-mcp
