@@ -269,8 +269,8 @@ export function MonthPage() {
       ? 'Waiting for income'
       : summary.needs.overspendPaise + summary.wants.overspendPaise > 0
         ? 'Over plan'
-        : funded
-          ? 'Savings secured'
+        : summary.savingsDuePaise > 0
+          ? 'Savings needed'
           : 'On track'
 
   return (
@@ -369,7 +369,7 @@ export function MonthPage() {
                         'size-1.5 rounded-full',
                         statusLabel === 'Over plan'
                           ? 'bg-destructive'
-                          : statusLabel === 'Savings secured'
+                          : statusLabel === 'On track'
                             ? 'bg-primary'
                             : 'bg-muted-foreground/60',
                       )}
